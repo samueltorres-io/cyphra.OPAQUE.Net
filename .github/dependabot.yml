@@ -38,6 +38,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # One PR for the safe updates: separate ones edit adjacent lines of Test.csproj and conflict.
+    groups:
+      nuget-minor-patch:
+        update-types: [minor, patch]
   # zig and cargo-zigbuild (hash-pinned wheels) link the shipped Linux binaries.
   - package-ecosystem: pip
     directory: /.github
