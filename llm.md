@@ -276,7 +276,10 @@ Mistakes to avoid:
 
 ## More detail
 
-- [Usage and protocol flow](docs/guide/usage.md)
+- [How OPAQUE works](docs/guide/concepts.md)
+- [Registration and login](docs/guide/usage.md)
+- [ASP.NET Core: rate limits and several servers](docs/guide/aspnet-core.md)
+- [Errors and troubleshooting](docs/guide/errors.md)
 - [API reference](docs/reference/api.md)
 - [Secure use and known limits](docs/security/secure-use.md)
 - [Supported platforms](docs/guide/platforms.md)
