@@ -1,5 +1,5 @@
 # Supply-chain policy for `cargo deny check`, enforced by the audit job in CI next to `cargo audit`.
-# Mirrors .cargo/audit.toml; keep the two ignores in sync.
+# Mirrors .cargo/audit.toml; keep the two ignore lists in sync.
 
 [advisories]
 ignore = [
