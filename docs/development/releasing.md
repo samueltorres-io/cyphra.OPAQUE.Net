@@ -22,6 +22,7 @@ dotnet pack .Net/OPAQUE.Net/OPAQUE.Net.csproj --configuration Release --output .
    - A tag without the leading `v` (for example `2.0.0`) fails the workflow before packing.
    - To fix it, delete the release and the tag, then create them again with the `v`.
 4. Publishing the release starts the `publish` workflow. Follow it in the Actions tab.
+5. Approve the deployment when the run reaches the `deploy` job: it waits for a reviewer of the `nuget` environment, and nothing is pushed to NuGet.org before that. A published version cannot be replaced.
 
 ## The `publish` workflow
 

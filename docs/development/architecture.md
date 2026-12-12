@@ -9,14 +9,14 @@ flowchart TB
     App["Your application"] --> API
     API[".NET API — .Net/OPAQUE.Net<br/>OpaqueClient, OpaqueServer, results,<br/>validation, SafeHandle ownership"]
     API -- "C ABI (cdecl), DllImport opaque" --> Bridge
-    Bridge["C ABI bridge — src/lib.rs, src/types.rs, src/csharp.rs<br/>exported functions, handle registry,<br/>string conversion, panic boundary"]
+    Bridge["C ABI bridge — src/ffi.rs, src/types.rs, src/csharp.rs<br/>exported functions, handle registry,<br/>string conversion, panic boundary"]
     Bridge --> Impl
-    Impl["OPAQUE implementation — src/, src/seal.rs<br/>opaque-ke 3.0, Argon2id, sealed login state"]
+    Impl["OPAQUE implementation — src/client.rs, src/server.rs,<br/>src/ksf.rs, src/seal.rs<br/>opaque-ke 3.0, Argon2id, sealed login state"]
 ```
 
 1. **.NET API**: `OpaqueClient`, `OpaqueServer`, result types, validation, and safe-handle ownership in `.Net/OPAQUE.Net`.
-2. **C ABI bridge**: the exported Rust functions (`src/lib.rs`, `src/types.rs`) and the string and handle helpers in `src/csharp.rs` convert protocol inputs and outputs across the native boundary. Every export runs inside a panic boundary.
-3. **OPAQUE implementation**: Rust code in `src/`, backed by `opaque-ke` 3.0, Argon2, randomness, and serialization dependencies.
+2. **C ABI bridge**: the exported Rust functions (`src/ffi.rs` for the operations, `src/types.rs` for results and their handles) and the string helpers in `src/csharp.rs` convert protocol inputs and outputs across the native boundary. Every export runs inside a panic boundary.
+3. **OPAQUE implementation**: the client steps (`src/client.rs`), the server steps (`src/server.rs`), Argon2id key stretching (`src/ksf.rs`) and the sealed login state (`src/seal.rs`), backed by `opaque-ke` 3.0. `src/lib.rs` holds only the cipher suite and the helpers they share.
 
 ## Native boundary
 

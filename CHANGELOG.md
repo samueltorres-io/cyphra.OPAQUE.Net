@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+No change to the library's behavior or public API.
+
+### Docs
+
+- **Replay protection across instances:** keep the ids passed to `tryConsume` for 5 minutes. The previous advice (a TTL of at least 120 s) left a gap: a state is accepted with up to 30 s of clock difference, so it could outlive its id. `LoginStateReplayCache` already keeps them for 5 minutes.
+- How to choose `userIdentifier`, so that unknown users cannot be told apart.
+- New `llm.md`: step-by-step integration for AI agents, with a complete ASP.NET Core server and client.
+- README redesigned, with a full login example and absolute links, which also work on NuGet.org.
+- Provenance must be verified on the package from the GitHub release: NuGet.org adds its own signature to the file.
+
+### Cleanup
+
+- `src/lib.rs` is split into `client.rs`, `server.rs`, `ksf.rs`, `ffi.rs` and `tests.rs`, and the .NET tests into one file per topic. The code is moved, not changed, and the exported symbols are the same.
+
 ## 2.0.2
 
 No change to the library's behavior or public API.

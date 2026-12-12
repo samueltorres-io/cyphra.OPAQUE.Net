@@ -1,70 +1,122 @@
 # Cyphra OPAQUE.Net
 
-Autenticação segura por senha para .NET usando o [protocolo OPAQUE](https://datatracker.ietf.org/doc/draft-irtf-cfrg-opaque/), conforme implementado pelo [opaque-ke](https://github.com/facebook/opaque-ke) 3.0 (draft-irtf-cfrg-opaque-16). Registros e mensagens não têm garantia de interoperar com outros drafts nem com a RFC publicada.
+**Login por senha para .NET em que o servidor nunca vê a senha.**
 
-Este projeto é um fork do [Vaultic-LLC/OPAQUE.Net](https://github.com/Vaultic-LLC/OPAQUE.Net). O objetivo é melhorar a biblioteca, mantê-la ativamente e fortalecer sua segurança ao longo do tempo.
+[![NuGet](https://img.shields.io/nuget/v/Cyphra.OPAQUE.Net?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
+[![Downloads](https://img.shields.io/nuget/dt/Cyphra.OPAQUE.Net?label=downloads)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
+[![.NET 8 | 10](https://img.shields.io/badge/.NET-8%20%7C%2010-512BD4?logo=dotnet)](docs/guide/platforms.md)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-OPAQUE é um protocolo de troca de chaves autenticada por senha: o servidor consegue autenticar o usuário sem conhecer a senha, e os dois lados derivam uma chave de sessão após o login. A implementação combina uma API .NET com uma biblioteca nativa em Rust.
+[Documentação](docs/README.pt-BR.md) · [Referência da API](docs/reference/api.md) · [Uso seguro](docs/security/secure-use.md) · [Guia para agentes de IA](llm.md) · [English](README.md)
+
+O Cyphra OPAQUE.Net implementa o OPAQUE, uma troca de chaves autenticada por senha: o cliente prova que conhece a senha sem enviá-la, e os dois lados terminam com a mesma chave de sessão. É uma API .NET sobre uma biblioteca nativa em Rust baseada no [opaque-ke](https://github.com/facebook/opaque-ke).
+
+## Por que OPAQUE
+
+| | Hash da senha no servidor (bcrypt, Argon2) | OPAQUE |
+| --- | --- | --- |
+| O servidor recebe a senha | Em todo login | Nunca, nem no cadastro |
+| A senha pode vazar por logs ou memória do servidor | Sim | Não |
+| Banco de dados roubado | O ataque offline pode começar na hora | O ataque offline também precisa do `serverSetup` e não pode ser pré-computado |
+| Resultado do login | Sim ou não | Sim ou não, mais uma chave de sessão comum aos dois lados |
+
+O OPAQUE não torna fortes as senhas fracas e não substitui TLS nem limite de tentativas.
+
+## Como funciona o login
+
+```text
+  CLIENTE  tem a senha                      SERVIDOR  tem o serverSetup e o registro
+
+  StartLogin(senha)
+        ------------- StartLoginRequest ------------->  StartSealedLogin
+                                                        guarda o SealedLoginState
+        <-------------- LoginResponse ----------------
+  FinishLogin(senha)
+        ------------- FinishLoginRequest ------------>  FinishSealedLogin
+
+  SessionKey                        ==                  serverSessionKey
+```
 
 ## Início rápido
-
-Instale o pacote NuGet:
 
 ```sh
 dotnet add package Cyphra.OPAQUE.Net
 ```
 
-Use um `OpaqueServer` e um `OpaqueClient` para realizar o cadastro uma vez e repita o fluxo de login sempre que o usuário for autenticado:
+Este programa cadastra um usuário e faz login. Os dois lados rodam no mesmo processo só para encurtar o exemplo: numa aplicação real, o `OpaqueClient` roda no dispositivo do usuário e o `OpaqueServer`, no seu servidor.
 
 ```csharp
 using OPAQUE.Net;
-using OPAQUE.Net.Types.Results;
 
-var server = new OpaqueServer();
 var client = new OpaqueClient();
+var server = new OpaqueServer();
+var replayCache = new LoginStateReplayCache(); // um por processo
 
-// Gere uma vez e armazene com segurança. Protege a chave de longo prazo do servidor.
-server.CreateSetup(out string? serverSetup);
+const string user = "usuario-123";
+const string password = "senha forte do usuário";
 
-client.StartRegistration("senha forte do usuário",
-    out StartClientRegistrationResult? registrationStart);
+// Uma vez por implantação. É um segredo de longo prazo: guarde num cofre de segredos.
+server.CreateSetup(out var serverSetup);
 
-server.CreateRegistrationResponse(
-    serverSetup!, "usuario-123", registrationStart!.RegistrationRequest,
-    out string? registrationResponse);
+// Cadastro, uma vez por usuário
+client.StartRegistration(password, out var regStart);
+server.CreateRegistrationResponse(serverSetup!, user, regStart!.RegistrationRequest, out var regResponse);
+client.FinishRegistration(password, regResponse!, regStart.ClientRegistrationState, out var regFinish);
+string record = regFinish!.RegistrationRecord; // o servidor guarda isto junto da conta
 
-client.FinishRegistration(
-    "senha forte do usuário", registrationResponse!,
-    registrationStart.ClientRegistrationState,
-    out FinishClientRegistrationResult? registrationFinish);
+// Login, toda vez
+client.StartLogin(password, out var loginStart);
+server.StartSealedLogin(serverSetup!, loginStart!.StartLoginRequest, user, record, out var serverStart, out _);
 
-// Armazene registrationFinish.RegistrationRecord junto da conta do usuário.
+if (!client.FinishLogin(loginStart.ClientLoginState, serverStart!.LoginResponse, password, out var loginFinish))
+    throw new Exception("Credenciais inválidas.");
+
+if (!server.FinishSealedLogin(serverSetup!, user, serverStart.SealedLoginState,
+        loginFinish!.FinishLoginRequest, replayCache.TryConsume, out var serverSessionKey))
+    throw new Exception("Falha no login.");
+
+Console.WriteLine(loginFinish.SessionKey == serverSessionKey); // True
 ```
 
-Para o fluxo completo de registro e login, resultados, identificadores, parâmetros Argon2id, builds nativos e orientações de segurança, consulte a [documentação em português](docs/README.pt-BR.md).
+Todo método retorna `false` em caso de falha, então verifique cada um em produção. O [guia de uso](docs/guide/usage.md) mostra a versão com as verificações, e o [llm.md](llm.md) traz um servidor ASP.NET Core e um cliente completos (ambos em inglês).
 
 ## Plataformas suportadas
 
-O pacote tem como alvo .NET 8 e .NET 10 e inclui bibliotecas nativas para Windows, Linux e macOS, nas arquiteturas x64 e arm64.
+| | x64 | arm64 |
+| --- | :---: | :---: |
+| Linux (glibc 2.17 ou mais nova) | ✅ | ✅ |
+| Windows | ✅ | ✅ |
+| macOS | ✅ | ✅ |
 
-A biblioteca nativa correta é escolhida pelo runtime identifier do .NET. No Linux há suporte apenas a glibc: Alpine/musl (`linux-musl-*`) e outros identificadores como `win-x86` ou `linux-arm` não têm biblioteca nativa, e compilar para eles emite o aviso `OPAQUE001`. Veja [plataformas suportadas](docs/guide/platforms.md).
+O cliente também precisa da biblioteca nativa, então **navegadores (WebAssembly), Android, iOS e Alpine/musl não são suportados**. Compilar para um runtime sem suporte emite o aviso `OPAQUE001`. Veja [plataformas suportadas](docs/guide/platforms.md).
 
-A biblioteca nativa é carregada somente dos diretórios que o host .NET resolveu para a aplicação (os assets `runtimes/<rid>/native` e os diretórios da aplicação e do assembly). Uma biblioteca ausente ou que não carrega lança `DllNotFoundException` listando os diretórios verificados; o caminho de busca do sistema operacional (`LD_LIBRARY_PATH`, `PATH`, diretório atual) nunca é consultado.
+## Antes de colocar em produção
 
-### Verificando uma versão
+- Proteja o `serverSetup`. Perdê-lo invalida todos os registros de cadastro.
+- Rode o `OpaqueClient` onde o usuário digita a senha. Enviar a senha ao servidor para rodá-lo lá anula o protocolo.
+- Use TLS e limite as tentativas de login por conta e por origem.
+- Responda com o mesmo erro para qualquer falha e nunca registre em log senhas, registros, estados ou chaves.
 
-Cada pacote de release carrega uma procedência de build assinada. Verifique um `.nupkg` baixado com `gh attestation verify <arquivo>.nupkg -R samueltorres-io/cyphra.OPAQUE.Net`.
+A lista completa está em [uso seguro e limites conhecidos](docs/security/secure-use.md). Esta biblioteca não substitui um modelo de ameaças nem uma revisão de segurança da sua aplicação.
 
-## Status do projeto
+## Verificar uma versão
 
-Este é um fork de segurança mantido ativamente. Mudanças que afetam criptografia, interoperabilidade nativa, serialização, tratamento de senhas ou runtimes suportados exigem testes e revisão cuidadosa. Esta biblioteca não substitui um modelo de ameaças nem uma revisão de segurança da aplicação.
+Todo pacote tem procedência de build assinada. Baixe o `.nupkg` do [release no GitHub](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/releases) (o NuGet.org acrescenta a própria assinatura, o que altera o arquivo) e rode:
 
-## Contribuição e segurança
+```sh
+gh attestation verify Cyphra.OPAQUE.Net.<versão>.nupkg -R samueltorres-io/cyphra.OPAQUE.Net
+```
 
-- Leia [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de abrir um pull request.
-- Reporte vulnerabilidades de forma privada conforme [política de segurança](docs/security/policy.md).
-- A documentação técnica está disponível em [`docs/`](docs/README.pt-BR.md).
+## Referências
 
-## Licença
+- **Artigo:** S. Jarecki, H. Krawczyk e J. Xu, [*OPAQUE: An Asymmetric PAKE Protocol Secure Against Pre-Computation Attacks*](https://eprint.iacr.org/2018/163), 2018.
+- **Especificação:** [RFC 9807](https://www.rfc-editor.org/rfc/rfc9807), julho de 2025.
+- **O que esta biblioteca implementa:** draft-irtf-cfrg-opaque-16, por meio do opaque-ke 3.0. Não há garantia de que registros e mensagens interoperem com a RFC 9807 nem com outros drafts.
 
-Consulte [`LICENSE`](LICENSE).
+Este é um fork mantido e focado em segurança do [Vaultic-LLC/OPAQUE.Net](https://github.com/Vaultic-LLC/OPAQUE.Net).
+
+## Contribuição
+
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir um pull request. Reporte vulnerabilidades de forma privada, conforme a [política de segurança](docs/security/policy.md).
+
+Distribuído sob a [licença MIT](LICENSE).

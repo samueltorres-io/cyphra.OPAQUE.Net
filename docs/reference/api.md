@@ -44,7 +44,7 @@ Identifiers and `KSFConfig` must be identical at registration and login, or logi
 **`FinishSealedLogin`**
 
 - Fails for a state that was altered, expired (2 minutes), sealed under another setup, or started for another `userIdentifier`, so a success authenticates exactly that user.
-- `tryConsume` receives a stable id of the state (SHA-256 hex of the sealed value) and must atomically record it and return `true` only the first time. Use shared storage such as Redis `SET NX` with a TTL of at least 120 s for several instances, or [`LoginStateReplayCache.TryConsume`](#loginstatereplaycache) for a single instance. It runs only after the state and the finish message verify, so a bad finish message does not burn the state.
+- `tryConsume` receives a stable id of the state (SHA-256 hex of the sealed value) and must atomically record it and return `true` only the first time. Use shared storage such as Redis `SET NX` with a TTL of 5 minutes for several instances (the two-minute state lifetime is not enough when clocks differ), or [`LoginStateReplayCache.TryConsume`](#loginstatereplaycache) for a single instance. It runs only after the state and the finish message verify, so a bad finish message does not burn the state.
 - The native base64url decoding is canonical (no padding, no spare bits), so each sealed state has exactly one string form and re-encoding it cannot produce a fresh id.
 - If `tryConsume` returns `false` or throws, no session key is returned (`serverSessionKey` is null); an exception propagates to the caller.
 - The overloads without `userIdentifier` are `[Obsolete(error: true)]` (compile error) and throw `NotSupportedException`.
@@ -75,7 +75,7 @@ Selects the Argon2id key-stretching profile. It is part of the credential format
 
 | Member | Description |
 | --- | --- |
-| `KSFConfig.Create(type, iterations, memory, parallelism)` | `MemoryConstrained` (the default) or `Custom`. `Custom` requires all three values within the limits below. Throws for `RfcDraftRecommended`. |
+| `KSFConfig.Create(type, iterations, memory, parallelism)` | `MemoryConstrained` (the default: 3 iterations, 64 MiB, parallelism 4) or `Custom`. `Custom` requires all three values within the limits below. Throws for `RfcDraftRecommended`. |
 | `KSFConfig.CreateRfcDraftRecommended(allowHighMemoryProfile)` | The RFC draft profile (about 2 GiB per operation). Throws unless `allowHighMemoryProfile` is `true`. |
 | `Type` | The `KSFConfigType`. |
 | `Iterations`, `Memory`, `Parallelism` | `int?`, set only for `Custom`. `Memory` is in KiB. |
