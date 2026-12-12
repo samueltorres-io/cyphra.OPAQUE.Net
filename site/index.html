@@ -1,56 +1,68 @@
 ---
 ---
 <section class="hero">
-  <div class="pitch">
+  <div>
     <h1>Password login where the server never sees the password</h1>
     <p>The user proves they know the password without sending it, and both sides end up with the same session key. That is the OPAQUE protocol, for .NET, in one NuGet package.</p>
-    <div class="install"><code id="cmd">dotnet add package Cyphra.OPAQUE.Net</code><button type="button" data-copy="#cmd">Copy</button></div>
-    <p class="go"><a class="button" href="{{ '/docs/guide/quick-start.html' | relative_url }}">Read the quick start</a> <a href="{{ '/docs/guide/concepts.html' | relative_url }}">How OPAQUE works</a></p>
+    <div class="install"><code id="cmd"><span class="nf">dotnet</span> add package <span class="s">Cyphra.OPAQUE.Net</span></code><button type="button" data-copy="#cmd">Copy</button></div>
+    <p class="go"><a class="button" href="{{ '/docs/guide/quick-start.html' | relative_url }}">Read the quick start</a> <a href="https://github.com/{{ site.repository }}">Source on GitHub</a></p>
   </div>
   <figure>
-    <div class="exchange">
-      <div class="who">User’s device</div><div class="who server">Your server</div>
-      <div><b>Password</b><code>correct horse battery staple</code></div>
-      <div class="server"><b>Password</b><span class="bar">never received</span></div>
-      <div class="msg"><b>StartLoginRequest</b><code>enTPQ_FTLs3ZVMXahcsDfhozIF6urR_QzEt9IWHaZzR5lnX_rtpctTTizI_PiuO6xXIsXQLXBE3lxV2gZwvnqSAfiQi</code></div>
-      <div class="msg back"><b>LoginResponse</b><code>aIrZr0SsXy0e5UvogW7UkmTJYkvV42ZXqLQVkpnuZnP_jH0Zko0B_1kK18SI-bvhg6aa9rJxL-AvnckaGaIKS1wHVXq9</code></div>
-      <div class="msg"><b>FinishLoginRequest</b><code>R6k2PK2u05QgYU2BX8KVXkXMlgXRpWMCVmr-cipMMQTiQ9NPv0cYd7hIHqfETGA72ptGj6lQFn18UrXwP7EYcw</code></div>
-      <div><b>Session key</b><code>l8diRzm22qYSjKNHRIviSSj9…</code></div>
-      <div class="server"><b>Session key</b><code>l8diRzm22qYSjKNHRIviSSj9…</code></div>
-    </div>
-    <figcaption>A real login, recorded with version 2.0.2. Long messages are cut.</figcaption>
+    <dl>
+      <div><dt>The user types</dt><dd class="typed">correct horse battery staple</dd></div>
+      <div><dt>Your server receives</dt><dd>enTPQ_FTLs3ZVMXahcsDfhozIF6urR_QzEt9IWHaZzR5lnX_rtpctTTizI_PiuO6xXIsXQLXBE3lxV2gZwvnqSAfiQi…</dd><dd>R6k2PK2u05QgYU2BX8KVXkXMlgXRpWMCVmr-cipMMQTiQ9NPv0cYd7hIHqfETGA72ptGj6lQFn18UrXwP7EYcw…</dd></div>
+      <div><dt>Both end up with the session key</dt><dd>l8diRzm22qYSjKNHRIviSSj9…</dd></div>
+    </dl>
+    <figcaption>A real login, recorded with version 2.0.2. Long values are cut.</figcaption>
   </figure>
 </section>
 
-<dl class="specs">
-  <div><dt>Frameworks</dt><dd>.NET 8 and .NET 10</dd></div>
-  <div><dt>Platforms</dt><dd>Windows, macOS and Linux, on x64 and arm64</dd></div>
-  <div><dt>Key stretching</dt><dd>Argon2id on the client, 64 MiB by default</dd></div>
-  <div><dt>Releases</dt><dd>Signed build provenance, verifiable with one command</dd></div>
-</dl>
+<section class="light">
+  <h2>Compared with a password hash</h2>
+  <p class="lead">A hash protects the password after it reaches your server. With OPAQUE, it never gets there. You still need TLS and a limit on login attempts, and a weak password is still weak.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Comparison with a password hash">
+  <table>
+    <thead><tr><td></td><th scope="col">bcrypt or Argon2 on the server</th><th scope="col">OPAQUE</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Server receives the password</th><td>At every login</td><td>Never, not even at registration</td></tr>
+      <tr><th scope="row">Password in server logs or memory</th><td>Possible</td><td>The server has no password to leak</td></tr>
+      <tr><th scope="row">Stolen database</th><td>Offline guessing can start at once</td><td>Guessing also needs the server secret, and cannot be precomputed</td></tr>
+      <tr><th scope="row">Result of a login</th><td>Yes or no</td><td>Yes or no, plus a session key on both sides</td></tr>
+      <tr><th scope="row">Requests per login</th><td>One</td><td>Two</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
 
-<section id="integrate">
-  <header>
-    <h2>Add it to your project</h2>
-    <p>Every message is a string, and you send it over your own API. In these samples, <code>Post</code> is your HTTP call.</p>
-  </header>
-  <ol class="steps">
-    <li>
-      <div class="say"><h3>Create the server secret, once</h3>
-      <p>Run this one time and keep the result in your secrets manager. A new secret makes every registered password stop working.</p></div>
-      <div class="pair one">
-        <div class="code server"><h4>Your server</h4>
+<section class="light split">
+  <div>
+    <h2>How a login works</h2>
+    <p class="lead">Two requests over your own API. Every message is a string, so it fits in the JSON you already send.</p>
+    <p>A wrong password stops at the device: the answer from the server does not open, and there is nothing to send back.</p>
+    <p><a href="{{ '/docs/guide/concepts.html' | relative_url }}">How OPAQUE works, in detail</a></p>
+  </div>
+  <ol class="exchange">
+    <li class="who" aria-hidden="true"><b>User’s device</b><b>Your server</b></li>
+    <li><p>Blinds the password, which turns it into a random-looking value</p><code>StartLoginRequest</code></li>
+    <li class="back"><code>LoginResponse</code><p>Combines the value with its own secret, without learning the password</p></li>
+    <li><p>Runs Argon2id, opens the answer and gets the session key</p><code>FinishLoginRequest</code><p>Checks the message and gets the same session key</p></li>
+  </ol>
+</section>
+
+<section class="light gray" id="integrate">
+  <h2>Add it to your project</h2>
+  <p class="lead">Create the server secret one time and keep it in your secrets manager. A new secret makes every registered password stop working.</p>
+  <div class="secret">
 {% highlight csharp %}
 new OpaqueServer().CreateSetup(out var serverSetup);
 {% endhighlight %}
-        </div>
-      </div>
-    </li>
-    <li>
-      <div class="say"><h3>Register the user</h3>
-      <p>The server stores a record in the account, where a password hash would go.</p></div>
-      <div class="pair">
-        <div class="code"><h4>User’s device</h4>
+  </div>
+  <p class="lead">Then write the two flows. <code>Post</code> is your HTTP call.</p>
+  <div class="tabs">
+    <input type="radio" name="sample" id="tab-register" checked><label for="tab-register">Register the user</label>
+    <input type="radio" name="sample" id="tab-login"><label for="tab-login">Log in</label>
+    <div class="panel register">
+      <div class="code"><h3>User’s device</h3>
 {% highlight csharp %}
 var client = new OpaqueClient();
 
@@ -68,8 +80,8 @@ await Post("register/finish",
     user, finish!.RegistrationRecord);
 return true;
 {% endhighlight %}
-        </div>
-        <div class="code server"><h4>Your server</h4>
+      </div>
+      <div class="code"><h3>Your server</h3>
 {% highlight csharp %}
 // register/start
 if (!server.CreateRegistrationResponse(serverSetup,
@@ -81,14 +93,10 @@ return response!;
 // Only for a new account: never overwrite a record.
 return records.TryAdd(user, record) ? "ok" : Fail();
 {% endhighlight %}
-        </div>
       </div>
-    </li>
-    <li>
-      <div class="say"><h3>Log in</h3>
-      <p>For an unknown user, pass <code>null</code> as the record and carry on. The login fails at the end, and the answer does not reveal that the account does not exist.</p></div>
-      <div class="pair">
-        <div class="code"><h4>User’s device</h4>
+    </div>
+    <div class="panel login">
+      <div class="code"><h3>User’s device</h3>
 {% highlight csharp %}
 if (!client.StartLogin(password, out var start))
     return null;
@@ -104,8 +112,8 @@ await Post("login/finish",
     loginId, finish!.FinishLoginRequest);
 return finish.SessionKey;
 {% endhighlight %}
-        </div>
-        <div class="code server"><h4>Your server</h4>
+      </div>
+      <div class="code"><h3>Your server</h3>
 {% highlight csharp %}
 // login/start
 string? record = records.GetValueOrDefault(user);
@@ -125,50 +133,24 @@ if (!pending.Take(loginId, out var user, out var state)
     return Fail();
 return "ok"; // the user is authenticated
 {% endhighlight %}
-        </div>
       </div>
-    </li>
-  </ol>
-</section>
-
-<section class="split">
-  <div>
-    <h2>Build it with ASP.NET Core</h2>
-    <p>The endpoints, rate limits, pending logins and what changes with more than one server.</p>
-    <p><a href="{{ '/docs/guide/aspnet-core.html' | relative_url }}">Read the ASP.NET Core guide</a></p>
+    </div>
+    <p class="note register">The server stores a record in the account, where a password hash would go.</p>
+    <p class="note login">For an unknown user, pass <code>null</code> as the record and carry on. The answer does not reveal that the account does not exist.</p>
   </div>
-  <div>
-    <h2>Or ask your coding agent</h2>
-    <p>The guide for AI agents has the rules, the complete code and the tests to write. Paste this prompt:</p>
+  <div class="agent">
+    <p>Using a coding agent? Give it this prompt. The guide it reads has the rules, the complete code and the tests to write.</p>
     <div class="install"><code id="prompt">Read https://raw.githubusercontent.com/samueltorres-io/cyphra.OPAQUE.Net/main/llm.md and add OPAQUE login to this project.</code><button type="button" data-copy="#prompt">Copy</button></div>
   </div>
 </section>
 
-<section>
-  <header>
-    <h2>Compared with a password hash</h2>
-    <p>OPAQUE does not make weak passwords strong. You still need TLS and a limit on login attempts.</p>
-  </header>
-  <div class="scroll" tabindex="0" role="region" aria-label="Comparison with a password hash">
-  <table>
-    <thead><tr><td></td><th scope="col">bcrypt or Argon2 on the server</th><th scope="col">OPAQUE</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Server receives the password</th><td>At every login</td><td>Never, not even at registration</td></tr>
-      <tr><th scope="row">Password in server logs or memory</th><td>Possible</td><td>The server has no password to leak</td></tr>
-      <tr><th scope="row">Stolen database</th><td>Offline guessing can start at once</td><td>Guessing also needs the server secret, and cannot be precomputed</td></tr>
-      <tr><th scope="row">Result of a login</th><td>Yes or no</td><td>Yes or no, plus a session key on both sides</td></tr>
-      <tr><th scope="row">Requests per login</th><td>One</td><td>Two</td></tr>
-    </tbody>
-  </table>
-  </div>
-</section>
-
-<section>
-  <header>
+<section class="light split">
+  <div>
     <h2>Check that it fits</h2>
-    <p>The native library runs on both sides, including the device where the password is typed.</p>
-  </header>
-  <div class="cells two">
+    <p class="lead">The native library runs on both sides, including the device where the password is typed.</p>
+    <p>It implements draft-irtf-cfrg-opaque-16, from the paper by <a href="https://eprint.iacr.org/2018/163">Jarecki, Krawczyk and Xu</a>. It is not guaranteed to interoperate with <a href="https://www.rfc-editor.org/rfc/rfc9807">RFC 9807</a> implementations.</p>
+  </div>
+  <div class="fit">
     <div>
       <h3>Works</h3>
       <ul>
@@ -190,17 +172,19 @@ return "ok"; // the user is authenticated
   </div>
 </section>
 
-<section>
-  <header>
+<section class="split">
+  <div>
     <h2>Documentation</h2>
-    <p>The library implements draft-irtf-cfrg-opaque-16, from the paper by <a href="https://eprint.iacr.org/2018/163">Jarecki, Krawczyk and Xu</a>. It is not guaranteed to interoperate with <a href="https://www.rfc-editor.org/rfc/rfc9807">RFC 9807</a> implementations.</p>
-  </header>
-  <div class="cells links">
-    <a href="{{ '/docs/guide/quick-start.html' | relative_url }}"><b>Quick start</b>A working login in one console program</a>
-    <a href="{{ '/docs/guide/concepts.html' | relative_url }}"><b>How OPAQUE works</b>The messages, the secrets and what an attacker gets</a>
-    <a href="{{ '/docs/guide/usage.html' | relative_url }}"><b>Registration and login</b>The complete flow with every check</a>
-    <a href="{{ '/docs/reference/api.html' | relative_url }}"><b>API reference</b>Every class, parameter and exception</a>
-    <a href="{{ '/docs/security/secure-use.html' | relative_url }}"><b>Secure use and known limits</b>What to read before you deploy</a>
-    <a href="{{ '/docs/guide/errors.html' | relative_url }}"><b>Errors and troubleshooting</b>What each failure means and how to fix it</a>
+    <p class="lead">Start with the quick start. Read the known limits before you deploy.</p>
+    <p>Releases have signed build provenance. <a href="{{ '/docs/guide/platforms.html' | relative_url }}#verifying-a-release">Verify one</a> with a single command.</p>
   </div>
+  <ul class="links">
+    <li><a href="{{ '/docs/guide/quick-start.html' | relative_url }}">Quick start</a><span>A working login in one console program</span></li>
+    <li><a href="{{ '/docs/guide/concepts.html' | relative_url }}">How OPAQUE works</a><span>The messages, the secrets and what an attacker gets</span></li>
+    <li><a href="{{ '/docs/guide/usage.html' | relative_url }}">Registration and login</a><span>The complete flow with every check</span></li>
+    <li><a href="{{ '/docs/guide/aspnet-core.html' | relative_url }}">ASP.NET Core</a><span>Endpoints, rate limits and more than one server</span></li>
+    <li><a href="{{ '/docs/reference/api.html' | relative_url }}">API reference</a><span>Every class, parameter and exception</span></li>
+    <li><a href="{{ '/docs/security/secure-use.html' | relative_url }}">Secure use and known limits</a><span>What to read before you deploy</span></li>
+    <li><a href="{{ '/docs/guide/errors.html' | relative_url }}">Errors and troubleshooting</a><span>What each failure means and how to fix it</span></li>
+  </ul>
 </section>

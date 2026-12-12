@@ -9,6 +9,28 @@ function copyButton(button, text) {
 for (const button of document.querySelectorAll('[data-copy]'))
   copyButton(button, () => document.querySelector(button.dataset.copy).textContent);
 
+// Syntax colors that need the neighboring words: control flow and type names in C#, command names in shell.
+for (const el of document.querySelectorAll('.highlight .k'))
+  if (/^(if|else|return|throw|for|foreach|while|switch|case|try|catch|finally|break|continue)$/.test(el.textContent)) el.classList.add('flow-word');
+for (const el of document.querySelectorAll('.highlight :is(.n, .nf)')) {
+  const before = el.previousElementSibling?.textContent ?? '', next = el.nextElementSibling;
+  if (before === 'new' || el.matches('.n') && /^[A-Z]/.test(el.textContent) && !before.endsWith('.')
+      && (before.endsWith('<') || next?.matches('.n, .nf') || /^[.?<>[]/.test(next?.textContent ?? ''))) el.classList.add('type');
+}
+for (const code of document.querySelectorAll('.language-sh code'))
+  for (const node of [...code.childNodes]) {
+    const lineStart = !node.previousSibling || node.previousSibling.textContent.endsWith('\n');
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    const parts = node.data.split(lineStart ? /(?<=^|\n)([\w./-]+)/ : /(?<=\n)([\w./-]+)/);
+    node.replaceWith(...parts.map((text, i) => {
+      if (i % 2 === 0) return text;
+      const command = document.createElement('span');
+      command.className = 'nf';
+      command.textContent = text;
+      return command;
+    }));
+  }
+
 // Diagrams. Without this the source of the diagram stays readable as a code block.
 const diagrams = [...document.querySelectorAll('code.language-mermaid')].map(code => {
   const el = document.createElement('div');
@@ -69,12 +91,12 @@ addEventListener('DOMContentLoaded', async () => {
     flowchart: { useMaxWidth: innerWidth > 832 }, state: { useMaxWidth: innerWidth > 832 },
     sequence: { useMaxWidth: innerWidth > 832, mirrorActors: false, actorMargin: 140, width: 190 },
     themeVariables: {
-      darkMode: true, fontFamily: font, fontSize: '16px', background: '#000', mainBkg: '#0d0d0d',
-      primaryColor: '#0d0d0d', primaryTextColor: '#fff', primaryBorderColor: '#6b6b6b',
-      secondaryColor: '#1a1a1a', tertiaryColor: '#000', tertiaryBorderColor: '#3a3a3a', tertiaryTextColor: '#b4b4b4',
-      lineColor: '#9a9a9a', textColor: '#d4d4d4', edgeLabelBackground: '#000', clusterBkg: '#000', clusterBorder: '#3a3a3a', titleColor: '#b4b4b4',
-      actorBkg: '#fff', actorTextColor: '#000', actorBorder: '#fff', actorLineColor: '#4a4a4a',
-      signalColor: '#b4b4b4', signalTextColor: '#e5e5e5', noteBkgColor: '#1a1a1a', noteTextColor: '#fff', noteBorderColor: '#4a4a4a',
+      darkMode: true, fontFamily: font, fontSize: '16px', background: '#121212', mainBkg: '#262626',
+      primaryColor: '#262626', primaryTextColor: '#fff', primaryBorderColor: '#808080',
+      secondaryColor: '#333', tertiaryColor: '#121212', tertiaryBorderColor: '#4a4a4a', tertiaryTextColor: '#c2c2c2',
+      lineColor: '#a6a6a6', textColor: '#e0e0e0', edgeLabelBackground: '#121212', clusterBkg: '#000', clusterBorder: '#4a4a4a', titleColor: '#c2c2c2',
+      actorBkg: '#fff', actorTextColor: '#000', actorBorder: '#fff', actorLineColor: '#5a5a5a',
+      signalColor: '#a6a6a6', signalTextColor: '#f0f0f0', noteBkgColor: '#333', noteTextColor: '#fff', noteBorderColor: '#808080',
     },
   });
   mermaid.run({ nodes: diagrams });
