@@ -9,8 +9,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if found %}{{ found.title }} | {% endif %}{{ site.title }}</title>
-<meta name="description" content="{{ site.description }}">
+{%- comment %} Documentation pages have no front matter: their first paragraph is the description. {% endcomment %}
+{%- if home %}{% assign title = site.title | append: ': OPAQUE password login for .NET' %}{% assign description = site.description %}
+{%- else %}{% assign title = found.title | append: ' | ' | append: site.title %}{% assign description = content | split: '</p>' | first | split: '<p>' | last | strip_html | normalize_whitespace | truncate: 200 %}{% if description.size < 60 %}{% assign description = site.description %}{% endif %}{% endif %}
+<title>{{ title }}</title>
+<meta name="description" content="{{ description | replace: '"', '&quot;' }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description | replace: '"', '&quot;' }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+{% unless home %}<link rel="alternate" type="text/markdown" href="{{ page.path | prepend: '/' | relative_url }}">{% endunless %}
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
@@ -73,6 +82,7 @@
     <li><a href="{{ '/CHANGELOG.html' | relative_url }}">Changelog</a></li>
     <li><a href="{{ '/CONTRIBUTING.html' | relative_url }}">Contribute</a></li>
     <li><a href="{{ '/docs/README.pt-BR.html' | relative_url }}" lang="pt-BR">Em português</a></li>
+    <li><a href="{{ '/llms.txt' | relative_url }}">llms.txt</a></li>
   </ul>
 </footer>
 {% if content contains 'language-mermaid' %}

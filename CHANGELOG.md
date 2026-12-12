@@ -10,7 +10,7 @@ No change to the library's behavior or public API.
 - How to choose `userIdentifier`, so that unknown users cannot be told apart.
 - New `llm.md`: step-by-step integration for AI agents, with a complete ASP.NET Core server and client.
 - Documentation reorganized as a guide, with one topic per page, diagrams and tested samples. New pages: quick start, how OPAQUE works, ASP.NET Core (rate limits, several servers), Argon2id settings, errors and troubleshooting.
-- New [project site](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/), published from `main` by GitHub Pages.
+- New [project site](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/), published from `main` by GitHub Pages, with an `llms.txt` index and every page also available as Markdown.
 - README redesigned, with a full login example and absolute links, which also work on NuGet.org.
 - Provenance must be verified on the package from the GitHub release: NuGet.org adds its own signature to the file.
 

@@ -1,25 +1,27 @@
 ---
 ---
 <section class="hero">
-  <div>
-    <h1>Password login where the server never sees the password</h1>
-    <p>The user proves they know the password without sending it, and both sides end up with the same session key. That is the OPAQUE protocol, for .NET, in one NuGet package.</p>
-    <div class="install"><code id="cmd"><span class="nf">dotnet</span> add package <span class="s">Cyphra.OPAQUE.Net</span></code><button type="button" data-copy="#cmd">Copy</button></div>
-    <p class="go"><a class="button" href="{{ '/docs/guide/quick-start.html' | relative_url }}">Read the quick start</a> <a href="https://github.com/{{ site.repository }}">Source on GitHub</a></p>
-  </div>
-  <figure>
-    <dl>
-      <div><dt>The user types</dt><dd class="typed">correct horse battery staple</dd></div>
-      <div><dt>Your server receives</dt><dd>enTPQ_FTLs3ZVMXahcsDfhozIF6urR_QzEt9IWHaZzR5lnX_rtpctTTizI_PiuO6xXIsXQLXBE3lxV2gZwvnqSAfiQi…</dd><dd>R6k2PK2u05QgYU2BX8KVXkXMlgXRpWMCVmr-cipMMQTiQ9NPv0cYd7hIHqfETGA72ptGj6lQFn18UrXwP7EYcw…</dd></div>
-      <div><dt>Both end up with the session key</dt><dd>l8diRzm22qYSjKNHRIviSSj9…</dd></div>
-    </dl>
-    <figcaption>A real login, recorded with version 2.0.2. Long values are cut.</figcaption>
-  </figure>
+  <h1>Password login where the server never sees the password</h1>
+  <p>Cyphra OPAQUE.Net is an open source .NET library for password login with the OPAQUE protocol. The user proves they know the password without sending it to the server.</p>
+  <div class="go"><div class="install"><code id="cmd"><span class="nf">dotnet</span> add package <span class="s">Cyphra.OPAQUE.Net</span></code><button type="button" data-copy="#cmd">Copy</button></div>
+  <a class="button" href="{{ '/docs/guide/quick-start.html' | relative_url }}">Read the quick start</a></div>
 </section>
 
 <section class="light">
-  <h2>Compared with a password hash</h2>
-  <p class="lead">A hash protects the password after it reaches your server. With OPAQUE, it never gets there. You still need TLS and a limit on login attempts, and a weak password is still weak.</p>
+  <h2>How a login works</h2>
+  <p class="lead">A login takes two requests over your own API. The password stays on the user’s device, and both sides get the same session key.</p>
+  <ol class="exchange">
+    <li class="who"><b>User’s device</b><b>Your server</b></li>
+    <li><p>Blinds the password</p><code>StartLoginRequest</code><p>Receives a random-looking value</p></li>
+    <li class="back"><p>Runs Argon2id and opens the answer</p><code>LoginResponse</code><p>Answers, using its own secret</p></li>
+    <li><p>Sends proof that it opened the answer</p><code>FinishLoginRequest</code><p>Checks the proof</p></li>
+    <li class="same"><p><b>Session key</b></p><span>The same key</span><p><b>Session key</b></p></li>
+  </ol>
+</section>
+
+<section class="light gray">
+  <h2>OPAQUE compared with a password hash</h2>
+  <p class="lead">A hash protects the password after it reaches your server. With OPAQUE, the password never gets there.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Comparison with a password hash">
   <table>
     <thead><tr><td></td><th scope="col">bcrypt or Argon2 on the server</th><th scope="col">OPAQUE</th></tr></thead>
@@ -34,33 +36,37 @@
   </div>
 </section>
 
-<section class="light split">
-  <div>
-    <h2>How a login works</h2>
-    <p class="lead">Two requests over your own API. Every message is a string, so it fits in the JSON you already send.</p>
-    <p>A wrong password stops at the device: the answer from the server does not open, and there is nothing to send back.</p>
-    <p><a href="{{ '/docs/guide/concepts.html' | relative_url }}">How OPAQUE works, in detail</a></p>
+<section class="light">
+  <h2>When to use it</h2>
+  <div class="fit">
+    <div>
+      <h3>Use Cyphra OPAQUE.Net for</h3>
+      <ul>
+        <li>.NET 10 and .NET 8 applications</li>
+        <li>Desktop, command-line and service clients that log in to your server</li>
+        <li>Windows, macOS and Linux (glibc 2.17 or newer), on x64 and arm64</li>
+        <li>Systems where the server must never receive the password</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Use something else for</h3>
+      <ul>
+        <li>Logins in a browser, including Blazor WebAssembly</li>
+        <li>Android and iOS apps</li>
+        <li>Alpine and other musl systems</li>
+        <li>Web forms that post the password to the server</li>
+      </ul>
+    </div>
   </div>
-  <ol class="exchange">
-    <li class="who" aria-hidden="true"><b>User’s device</b><b>Your server</b></li>
-    <li><p>Blinds the password, which turns it into a random-looking value</p><code>StartLoginRequest</code></li>
-    <li class="back"><code>LoginResponse</code><p>Combines the value with its own secret, without learning the password</p></li>
-    <li><p>Runs Argon2id, opens the answer and gets the session key</p><code>FinishLoginRequest</code><p>Checks the message and gets the same session key</p></li>
-  </ol>
 </section>
 
 <section class="light gray" id="integrate">
   <h2>Add it to your project</h2>
-  <p class="lead">Create the server secret one time and keep it in your secrets manager. A new secret makes every registered password stop working.</p>
-  <div class="secret">
-{% highlight csharp %}
-new OpaqueServer().CreateSetup(out var serverSetup);
-{% endhighlight %}
-  </div>
-  <p class="lead">Then write the two flows. <code>Post</code> is your HTTP call.</p>
+  <p class="lead"><code>OpaqueClient</code> runs on the user’s device and <code>OpaqueServer</code> on your server. Every message is a string. <code>Post</code> is your HTTP call.</p>
   <div class="tabs">
-    <input type="radio" name="sample" id="tab-register" checked><label for="tab-register">Register the user</label>
+    <input type="radio" name="sample" id="tab-register" checked><label for="tab-register">Register</label>
     <input type="radio" name="sample" id="tab-login"><label for="tab-login">Log in</label>
+    <input type="radio" name="sample" id="tab-secret"><label for="tab-secret">Server secret</label>
     <div class="panel register">
       <div class="code"><h3>User’s device</h3>
 {% highlight csharp %}
@@ -135,56 +141,53 @@ return "ok"; // the user is authenticated
 {% endhighlight %}
       </div>
     </div>
-    <p class="note register">The server stores a record in the account, where a password hash would go.</p>
+    <div class="panel one secret">
+      <div class="code"><h3>Your server, one time</h3>
+{% highlight csharp %}
+new OpaqueServer().CreateSetup(out var serverSetup);
+{% endhighlight %}
+      </div>
+    </div>
+    <p class="note register">The server stores the record with the account, where a password hash would go.</p>
     <p class="note login">For an unknown user, pass <code>null</code> as the record and carry on. The answer does not reveal that the account does not exist.</p>
-  </div>
-  <div class="agent">
-    <p>Using a coding agent? Give it this prompt. The guide it reads has the rules, the complete code and the tests to write.</p>
-    <div class="install"><code id="prompt">Read https://raw.githubusercontent.com/samueltorres-io/cyphra.OPAQUE.Net/main/llm.md and add OPAQUE login to this project.</code><button type="button" data-copy="#prompt">Copy</button></div>
+    <p class="note secret">Create <code>serverSetup</code> once and keep it in your secrets manager. A new one makes every registered password stop working.</p>
   </div>
 </section>
 
 <section class="light split">
-  <div>
-    <h2>Check that it fits</h2>
-    <p class="lead">The native library runs on both sides, including the device where the password is typed.</p>
-    <p>It implements draft-irtf-cfrg-opaque-16, from the paper by <a href="https://eprint.iacr.org/2018/163">Jarecki, Krawczyk and Xu</a>. It is not guaranteed to interoperate with <a href="https://www.rfc-editor.org/rfc/rfc9807">RFC 9807</a> implementations.</p>
-  </div>
-  <div class="fit">
-    <div>
-      <h3>Works</h3>
-      <ul>
-        <li>.NET 8 and .NET 10</li>
-        <li>Windows, macOS and Linux with glibc 2.17 or newer</li>
-        <li>x64 and arm64</li>
-        <li>Desktop, command-line and service clients</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Does not work</h3>
-      <ul>
-        <li>Browsers, including Blazor WebAssembly</li>
-        <li>Android and iOS</li>
-        <li>Alpine and other musl systems</li>
-        <li>Forms that post the password to the server</li>
-      </ul>
-    </div>
+  <h2>Common questions</h2>
+  <div class="faq">
+    <details><summary>What is OPAQUE?</summary><p>OPAQUE is a password-authenticated key exchange, specified in <a href="https://www.rfc-editor.org/rfc/rfc9807">RFC 9807</a>. The client proves that it knows the password without sending it, and the client and the server end up with the same session key.</p></details>
+    <details><summary>Does it replace bcrypt or Argon2?</summary><p>It replaces the password hash that your server stores. The server stores an OPAQUE registration record in its place. Argon2id still runs, but on the client.</p></details>
+    <details><summary>Does it work in a browser or in Blazor?</summary><p>No. There is no WebAssembly build. A web form that posts the password to the server does not work either, because the server would see the password.</p></details>
+    <details><summary>Do I still need TLS and rate limiting?</summary><p>Yes. OPAQUE protects the password, not the rest of your traffic, and it does not make a weak password strong. Limit login attempts per account and per source.</p></details>
+    <details><summary>Does it work with other OPAQUE libraries?</summary><p>That is not guaranteed. Cyphra OPAQUE.Net implements draft-irtf-cfrg-opaque-16 through <a href="https://github.com/facebook/opaque-ke">opaque-ke</a> 3.0. Use it on both sides.</p></details>
   </div>
 </section>
 
 <section class="split">
-  <div>
-    <h2>Documentation</h2>
-    <p class="lead">Start with the quick start. Read the known limits before you deploy.</p>
-    <p>Releases have signed build provenance. <a href="{{ '/docs/guide/platforms.html' | relative_url }}#verifying-a-release">Verify one</a> with a single command.</p>
-  </div>
+  <h2>Documentation</h2>
   <ul class="links">
     <li><a href="{{ '/docs/guide/quick-start.html' | relative_url }}">Quick start</a><span>A working login in one console program</span></li>
     <li><a href="{{ '/docs/guide/concepts.html' | relative_url }}">How OPAQUE works</a><span>The messages, the secrets and what an attacker gets</span></li>
-    <li><a href="{{ '/docs/guide/usage.html' | relative_url }}">Registration and login</a><span>The complete flow with every check</span></li>
     <li><a href="{{ '/docs/guide/aspnet-core.html' | relative_url }}">ASP.NET Core</a><span>Endpoints, rate limits and more than one server</span></li>
     <li><a href="{{ '/docs/reference/api.html' | relative_url }}">API reference</a><span>Every class, parameter and exception</span></li>
     <li><a href="{{ '/docs/security/secure-use.html' | relative_url }}">Secure use and known limits</a><span>What to read before you deploy</span></li>
-    <li><a href="{{ '/docs/guide/errors.html' | relative_url }}">Errors and troubleshooting</a><span>What each failure means and how to fix it</span></li>
+    <li><a href="{{ '/llm.html' | relative_url }}">Guide for AI agents</a><span>The rules, the complete code and the tests to write</span></li>
   </ul>
 </section>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": {{ site.title | jsonify }},
+  "description": {{ site.description | jsonify }},
+  "url": "{{ '/' | absolute_url }}",
+  "codeRepository": "https://github.com/{{ site.repository }}",
+  "programmingLanguage": "C#",
+  "runtimePlatform": [".NET 10", ".NET 8"],
+  "license": "https://opensource.org/license/mit",
+  "keywords": ["OPAQUE", "aPAKE", "PAKE", "password authentication", "RFC 9807", "Argon2id", ".NET", "NuGet"],
+  "sameAs": "https://www.nuget.org/packages/Cyphra.OPAQUE.Net"
+}
+</script>
