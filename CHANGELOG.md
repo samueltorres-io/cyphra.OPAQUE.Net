@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0.2
+
+No change to the library's behavior or public API.
 
 ### Dependencies
 
