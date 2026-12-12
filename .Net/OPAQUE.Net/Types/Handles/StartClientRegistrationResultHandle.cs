@@ -1,4 +1,4 @@
-﻿using OPAQUE.Net.Types.Results;
+using OPAQUE.Net.Types.Results;
 using System.Runtime.InteropServices;
 
 namespace OPAQUE.Net.Types.Handles

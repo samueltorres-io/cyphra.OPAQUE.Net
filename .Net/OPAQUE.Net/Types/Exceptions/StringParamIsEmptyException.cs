@@ -1,4 +1,4 @@
-﻿namespace OPAQUE.Net.Types.Exceptions
+namespace OPAQUE.Net.Types.Exceptions
 {
     public class StringParamIsEmptyException : ArgumentException
     {

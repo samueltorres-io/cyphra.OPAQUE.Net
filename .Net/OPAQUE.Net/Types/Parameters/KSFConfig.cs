@@ -1,4 +1,4 @@
-﻿namespace OPAQUE.Net.Types.Parameters
+namespace OPAQUE.Net.Types.Parameters
 {
     public class KSFConfig
     {
