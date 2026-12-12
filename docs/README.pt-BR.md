@@ -11,6 +11,7 @@ A documentação detalhada está em inglês; os nomes de tipos e métodos perman
 | Quero… | Leia |
 | --- | --- |
 | Adicionar login OPAQUE à minha aplicação | [Uso e fluxo do protocolo](guide/usage.md), depois a [referência da API](reference/api.md) |
+| Pedir a um agente de IA que integre, ou ver um exemplo completo em ASP.NET Core | [Guia para agentes de IA](../llm.md) |
 | Saber quais plataformas e runtimes são suportados | [Plataformas suportadas](guide/platforms.md) |
 | Fazer o deploy com segurança | [Uso seguro e limites conhecidos](security/secure-use.md) |
 | Reportar uma vulnerabilidade | [Política de segurança](security/policy.md) |
@@ -18,4 +19,4 @@ A documentação detalhada está em inglês; os nomes de tipos e métodos perman
 | Compilar, testar ou adicionar uma plataforma | [Build e testes](development/building.md) |
 | Publicar uma versão | [Empacotamento e releases](development/releasing.md) |
 
-Fora de `docs/`: [CONTRIBUTING.md](../CONTRIBUTING.md) (fluxo de contribuição) e [CHANGELOG.md](../CHANGELOG.md) (histórico de versões e migrações). O mapa completo dos arquivos está no [índice em inglês](README.md#map).
+Fora de `docs/`: [llm.md](../llm.md) (integração passo a passo para agentes de IA), [CONTRIBUTING.md](../CONTRIBUTING.md) (fluxo de contribuição) e [CHANGELOG.md](../CHANGELOG.md) (histórico de versões e migrações). O mapa completo dos arquivos está no [índice em inglês](README.md#map).

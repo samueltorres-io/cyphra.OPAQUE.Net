@@ -68,7 +68,7 @@ cargo test --all-features --locked
 dotnet test .Net/Test/Test.csproj --configuration Release
 ```
 
-The Rust tests cover the protocol, sealed-state expiry and clock skew, and FFI string and handle handling. The .NET tests (MSTest) cover:
+The Rust tests cover the protocol (`src/tests.rs`), sealed-state expiry and clock skew, and FFI string and handle handling. The .NET tests (MSTest, one file per topic in `.Net/Test`) cover:
 
 - registration and login with each KSF profile;
 - incorrect passwords and identifier or KSF mismatches;

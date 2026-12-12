@@ -1,9 +1,10 @@
-﻿using OPAQUE.Net.Helpers;
+using OPAQUE.Net.Helpers;
 using OPAQUE.Net.Types.Exceptions;
 using OPAQUE.Net.Types.Handles;
 using OPAQUE.Net.Types.Results;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace OPAQUE.Net
 {
@@ -144,7 +145,7 @@ namespace OPAQUE.Net
         /// <param name="finishLoginRequest"><see cref="FinishClientLoginResult.FinishLoginRequest"/> from the client</param>
         /// <param name="tryConsume">Called once, after the state and finish message verify, with a stable id of the state.
         /// Must atomically record it and return true only the first time: shared storage (e.g. Redis <c>SET NX</c>,
-        /// TTL of at least 120 s) for several instances, or one process-wide <see cref="LoginStateReplayCache"/>.</param>
+        /// TTL of 5 minutes) for several instances, or one process-wide <see cref="LoginStateReplayCache"/>.</param>
         /// <param name="serverSessionKey">The generated session key</param>
         /// <returns>True if succeeded, false otherwise. Out parameter will not be null if succeeded</returns>
         public bool FinishSealedLogin(string serverSetup, string userIdentifier, string sealedLoginState, string finishLoginRequest,
@@ -159,7 +160,8 @@ namespace OPAQUE.Net
             byte[] setup = ParamGuard.ToNativeUtf8(serverSetup);
             try
             {
-                serverSessionKey = FunctionHelper.TryExecute(() => finish_server_login_sealed(setup, userIdentifier, sealedLoginState, finishLoginRequest)?.GetAndRelease());
+                serverSessionKey = FunctionHelper.TryExecute(() => finish_server_login_sealed(
+                    setup, userIdentifier, sealedLoginState, finishLoginRequest)?.GetAndRelease());
             }
             finally
             {
@@ -174,7 +176,7 @@ namespace OPAQUE.Net
             bool first = false;
             try
             {
-                first = tryConsume(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sealedLoginState))));
+                first = tryConsume(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sealedLoginState))));
             }
             finally
             {
@@ -194,13 +196,25 @@ namespace OPAQUE.Net
         private static extern StringHandle get_server_public_key(byte[] secret);
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
-        private static extern StringHandle create_server_registration_response(byte[] serverSetup, [MarshalAs(UnmanagedType.LPUTF8Str)] string userIdentifier, [MarshalAs(UnmanagedType.LPUTF8Str)] string registrationRequest);
+        private static extern StringHandle create_server_registration_response(
+            byte[] serverSetup,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string userIdentifier,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string registrationRequest);
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
-        private static extern StartSealedServerLoginResultHandle start_server_login_sealed(byte[] serverSetup, [MarshalAs(UnmanagedType.LPUTF8Str)] string startLoginRequest,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string userIdentifier, [MarshalAs(UnmanagedType.LPUTF8Str)] string? registrationRecord, [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientIdentity, [MarshalAs(UnmanagedType.LPUTF8Str)] string? serverIdentity);
+        private static extern StartSealedServerLoginResultHandle start_server_login_sealed(
+            byte[] serverSetup,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string startLoginRequest,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string userIdentifier,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? registrationRecord,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientIdentity,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? serverIdentity);
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
-        private static extern StringHandle finish_server_login_sealed(byte[] serverSetup, [MarshalAs(UnmanagedType.LPUTF8Str)] string userIdentifier, [MarshalAs(UnmanagedType.LPUTF8Str)] string sealedLoginState, [MarshalAs(UnmanagedType.LPUTF8Str)] string finishLoginRequest);
+        private static extern StringHandle finish_server_login_sealed(
+            byte[] serverSetup,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string userIdentifier,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string sealedLoginState,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string finishLoginRequest);
     }
 }

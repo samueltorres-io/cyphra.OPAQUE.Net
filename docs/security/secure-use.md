@@ -29,7 +29,7 @@ The server's login state is sealed before it leaves the native library:
   - A state whose expiry lies more than 2 minutes + 30 s ahead (a clock that ran ahead or stepped back) is refused.
   - A clock that reads before 1970 fails the operation instead of reading as 0, which would otherwise disable expiry.
 - **Uniform failure.** Every reason a state is refused (tampered, foreign setup, other user, expired, wrong version) produces the same error.
-- **Single use.** `FinishSealedLogin` requires `tryConsume` (shared atomic storage across instances, or one process-wide [`LoginStateReplayCache`](../reference/api.md#loginstatereplaycache) for a single instance) to reject a replay inside the window.
+- **Single use.** `FinishSealedLogin` requires `tryConsume` (shared atomic storage across instances, keeping each id for 5 minutes, or one process-wide [`LoginStateReplayCache`](../reference/api.md#loginstatereplaycache) for a single instance) to reject a replay inside the window. Keeping ids only for the two-minute lifetime is not enough: a state is accepted with up to 30 s of clock difference between instances, so it can outlive its id.
 - **Why it is sealed.** The unsealed server state holds the session key in clear and the key that verifies the client's finish message, so whoever had it could finish the login without the password. It never crosses the native boundary.
 - **No separate rotation.** The sealing key cannot be rotated on its own: a new `serverSetup` also carries a new OPRF seed and server key pair, so it invalidates every registration record, not just the logins in flight.
 

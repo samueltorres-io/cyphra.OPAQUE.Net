@@ -2,7 +2,9 @@
 
 # Usage and protocol flow
 
-The public API is split into `OpaqueClient` and `OpaqueServer` (namespace `OPAQUE.Net`; result types in `OPAQUE.Net.Types.Results`). Each protocol message is a string. State values must be passed to the next step and must not be mixed between concurrent flows. Every method is described in the [API reference](../reference/api.md).
+The public API is split into `OpaqueClient` and `OpaqueServer` (namespace `OPAQUE.Net`; result types in `OPAQUE.Net.Types.Results`). Each protocol message is a string. State values must be passed to the next step and must not be mixed between concurrent flows. Every method is described in the [API reference](../reference/api.md). For a complete ASP.NET Core server and client, see [llm.md](../../llm.md), which is written for AI agents but works as a worked example.
+
+`OpaqueClient` must run where the user types the password. Posting the password to the server and running `OpaqueClient` there defeats the protocol. The client needs the native library, so it cannot run in a browser or on a phone (see [supported platforms](platforms.md#unsupported-runtime-identifiers)).
 
 ```mermaid
 sequenceDiagram
@@ -78,6 +80,8 @@ string serverStaticPublicKey = finish.ServerStaticPublicKey;
 
 Only `registrationRecord` is required by the server for later login. The export key is client-side material and should be handled as a secret.
 
+**Choosing `userIdentifier`.** Use a stable, canonical login name (for example, the lower-case email). It is part of the credential, so changing it requires a new registration. It must also be derivable for names that have no account: the same identifier and request always produce the same blinded value in the response, so an identifier made up at random for unknown users would change between attempts and reveal that the account does not exist.
+
 ## Login
 
 Login has four steps and produces the same session key on both sides:
@@ -120,14 +124,14 @@ if (!server.FinishSealedLogin(
 What to do with each value:
 
 - **Only `LoginResponse` goes to the client.** `SealedLoginState` stays on the server. It is encrypted, tamper-proof and expires after two minutes, so any server-side store works (cache, database), on any instance that shares the same `serverSetup`.
-- **The state finishes only for the `userIdentifier` it was started with, and only once.** For a single instance, `replayCache` is one process-wide [`LoginStateReplayCache`](../reference/api.md#loginstatereplaycache) (a static field or a DI singleton, never a new one per request). For several instances, use shared atomic storage such as Redis `SET NX`.
+- **The state finishes only for the `userIdentifier` it was started with, and only once.** For a single instance, `replayCache` is one process-wide [`LoginStateReplayCache`](../reference/api.md#loginstatereplaycache) (a static field or a DI singleton, never a new one per request). For several instances, use shared atomic storage such as Redis `SET NX` with a TTL of 5 minutes.
 - **Unknown users still get a response.** For an unknown account, pass `null` (or an empty string) as `registrationRecord` and run the rest of the flow as usual: the server answers with a dummy response so the reply does not reveal whether the account exists (see [account-existence timing](../security/secure-use.md#design-notes-and-known-limits)).
 
 The overloads that accept `clientIdentifier` and `serverIdentifier` bind the exchange to additional context. Use stable, canonical values and pass exactly the same values during registration and login. A mismatch must fail authentication.
 
 ## Argon2id settings
 
-The default `KSFConfig` is memory-constrained. Applications can select the RFC draft recommendation or a validated custom configuration:
+The default `KSFConfig` is `MemoryConstrained`: 3 iterations, 64 MiB and parallelism 4. Applications can select the RFC draft recommendation or a validated custom configuration:
 
 ```csharp
 using OPAQUE.Net.Types.Parameters;

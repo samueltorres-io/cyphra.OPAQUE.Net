@@ -2,7 +2,7 @@
 
 # Supported platforms
 
-The package targets .NET 8 and .NET 10 (`net8.0` and `net10.0`) and ships the Rust native library for six runtime identifiers (RIDs). The right one is picked by the .NET runtime identifier of your application; there is nothing to configure.
+The package targets .NET 8 and .NET 10 (`net8.0` and `net10.0`) and ships the Rust native library for six runtime identifiers (RIDs). The right one is picked by the .NET runtime identifier of your application; there is nothing to configure. .NET 8 left Microsoft support on 2026-11-10: the package still includes it, but prefer .NET 10.
 
 | RID | Operating system | Notes |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ If another component registers a `DllImport` resolver for this assembly first, t
 
 ## Verifying a release
 
-Each release package carries signed build provenance (SLSA, via GitHub artifact attestations) and a `.sha256` file attached to the GitHub release. Verify a downloaded package with:
+Each release package carries signed build provenance (SLSA, via GitHub artifact attestations) and a `.sha256` file attached to the GitHub release. Download the package from the [GitHub release](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/releases), not from NuGet.org: NuGet.org adds its own signature to the file, so its copy no longer matches the attested one. Then run:
 
 ```sh
 gh attestation verify Cyphra.OPAQUE.Net.<version>.nupkg -R samueltorres-io/cyphra.OPAQUE.Net

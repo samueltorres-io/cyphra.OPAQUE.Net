@@ -1,6 +1,6 @@
 # Cyphra OPAQUE.Net documentation
 
-Cyphra OPAQUE.Net is a .NET wrapper (`net8.0` and `net10.0`) around a Rust implementation of the [OPAQUE](https://datatracker.ietf.org/doc/draft-irtf-cfrg-opaque/) password-authenticated key-exchange protocol: the server authenticates a user without ever receiving the password, and both sides derive a session key.
+Cyphra OPAQUE.Net is a .NET wrapper (`net8.0` and `net10.0`) around a Rust implementation of the [OPAQUE](https://www.rfc-editor.org/rfc/rfc9807) password-authenticated key-exchange protocol: the server authenticates a user without ever receiving the password, and both sides derive a session key.
 
 The project is a security-focused fork of [Vaultic-LLC/OPAQUE.Net](https://github.com/Vaultic-LLC/OPAQUE.Net). Upgrading from 1.x? Read the [migration guide in the changelog](../CHANGELOG.md#migrating-from-1x) first.
 
@@ -11,6 +11,7 @@ Também disponível em [português](README.pt-BR.md) (índice).
 | I want to… | Read |
 | --- | --- |
 | Add OPAQUE login to my application | [Usage and protocol flow](guide/usage.md), then [API reference](reference/api.md) |
+| Have an AI agent add it for me, or see a full ASP.NET Core example | [Guide for AI agents](../llm.md) |
 | Know which platforms and runtimes are supported | [Supported platforms](guide/platforms.md) |
 | Deploy it safely | [Secure use and known limits](security/secure-use.md) |
 | Report a vulnerability | [Security policy](security/policy.md) |
@@ -36,7 +37,7 @@ docs/
     └── releasing.md       packaging rules, release checklist, publish workflow
 ```
 
-Outside `docs/`: [CONTRIBUTING.md](../CONTRIBUTING.md) (workflow and pull requests) and [CHANGELOG.md](../CHANGELOG.md) (release history and migrations).
+Outside `docs/`: [llm.md](../llm.md) (step-by-step integration for AI agents), [CONTRIBUTING.md](../CONTRIBUTING.md) (workflow and pull requests) and [CHANGELOG.md](../CHANGELOG.md) (release history and migrations).
 
 ## Important terms
 
@@ -49,6 +50,12 @@ Outside `docs/`: [CONTRIBUTING.md](../CONTRIBUTING.md) (workflow and pull reques
 | Session key | A key derived by both client and server during a successful login. |
 | `KSFConfig` | The Argon2id key-stretching profile; part of the credential format. See [Argon2id settings](guide/usage.md#argon2id-settings). |
 | Native library | The Rust `cdylib` loaded by the .NET wrapper through C ABI functions. See [architecture](development/architecture.md). |
+
+## Background
+
+- S. Jarecki, H. Krawczyk and J. Xu, [*OPAQUE: An Asymmetric PAKE Protocol Secure Against Pre-Computation Attacks*](https://eprint.iacr.org/2018/163), 2018: the paper that defines the protocol.
+- [RFC 9807](https://www.rfc-editor.org/rfc/rfc9807), July 2025: the published specification.
+- This library implements the earlier [draft-irtf-cfrg-opaque-16](https://datatracker.ietf.org/doc/draft-irtf-cfrg-opaque/16/), through `opaque-ke` 3.0. Interoperability with RFC 9807 is not guaranteed.
 
 ## Security model in one paragraph
 

@@ -1,4 +1,4 @@
-﻿using OPAQUE.Net.Helpers;
+using OPAQUE.Net.Helpers;
 using OPAQUE.Net.Types.Exceptions;
 using OPAQUE.Net.Types.Handles;
 using OPAQUE.Net.Types.Parameters;
@@ -56,7 +56,7 @@ namespace OPAQUE.Net
         /// <param name="result">A <see cref="FinishClientRegistrationResult"/> filled with data if successful</param>
         /// <param name="config">The configuration representing what Argon2id parameters to use. Defaults to MemoryConstrained if not provided</param>
         /// <returns>True if succeeded, false otherwise. Out parameter will not be null if succeeded</returns>
-        public bool FinishRegistration(string password, string registrationResponse, string clientRegistrationState, 
+        public bool FinishRegistration(string password, string registrationResponse, string clientRegistrationState,
             string? clientIdentifier, string? serverIdentifier, KSFConfig? config, out FinishClientRegistrationResult? result)
         {
             ParamGuard.ThrowIfInvalid(password, ParamGuard.MaximumPasswordLength, nameof(password), required: true);
@@ -70,8 +70,10 @@ namespace OPAQUE.Net
             byte[] pw = ParamGuard.ToNativeUtf8(password);
             try
             {
-                result = FunctionHelper.TryExecute(() => finish_client_registration(pw, registrationResponse,
-                    clientRegistrationState, clientIdentifier ?? "", serverIdentifier ?? "", (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0), (uint)(config.Parallelism ?? 0))?.GetAndRelease());
+                result = FunctionHelper.TryExecute(() => finish_client_registration(
+                    pw, registrationResponse, clientRegistrationState, clientIdentifier ?? "", serverIdentifier ?? "",
+                    (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0),
+                    (uint)(config.Parallelism ?? 0))?.GetAndRelease());
             }
             finally
             {
@@ -127,7 +129,7 @@ namespace OPAQUE.Net
         /// <param name="result">A <see cref="FinishClientLoginResult"/> filled with data if successful</param>
         /// <param name="config">The configuration representing what Argon2id parameters to use. Defaults to MemoryConstrained if not provided</param>
         /// <returns>True if succeeded, false otherwise. Out parameter will not be null if succeeded</returns>
-        public bool FinishLogin(string clientLoginState, string serverLoginResponse, string password, string? clientIdentifier, 
+        public bool FinishLogin(string clientLoginState, string serverLoginResponse, string password, string? clientIdentifier,
             string? serverIdentifier, KSFConfig? config, out FinishClientLoginResult? result)
         {
             ParamGuard.ThrowIfInvalid(clientLoginState, ParamGuard.MaximumProtocolMessageLength, nameof(clientLoginState), required: true);
@@ -141,8 +143,10 @@ namespace OPAQUE.Net
             byte[] pw = ParamGuard.ToNativeUtf8(password);
             try
             {
-                result = FunctionHelper.TryExecute(() => finish_client_login(clientLoginState, serverLoginResponse,
-                    pw, clientIdentifier ?? "", serverIdentifier ?? "", (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0), (uint)(config.Parallelism ?? 0))?.GetAndRelease());
+                result = FunctionHelper.TryExecute(() => finish_client_login(
+                    clientLoginState, serverLoginResponse, pw, clientIdentifier ?? "", serverIdentifier ?? "",
+                    (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0),
+                    (uint)(config.Parallelism ?? 0))?.GetAndRelease());
             }
             finally
             {
@@ -156,14 +160,30 @@ namespace OPAQUE.Net
         private static extern StartClientRegistrationResultHandle start_client_registration(byte[] password);
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
-        private static extern FinishClientRegistrationResultHandle finish_client_registration(byte[] password, [MarshalAs(UnmanagedType.LPUTF8Str)] string registrationResponse,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string clientRegistrationState, [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientIdentifier, [MarshalAs(UnmanagedType.LPUTF8Str)] string? serverIdentifier, int configType, uint iterations, uint memory, uint parallelism);
+        private static extern FinishClientRegistrationResultHandle finish_client_registration(
+            byte[] password,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string registrationResponse,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string clientRegistrationState,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientIdentifier,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? serverIdentifier,
+            int configType,
+            uint iterations,
+            uint memory,
+            uint parallelism);
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
         private static extern StartClientLoginResultHandle start_client_login(byte[] password);
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
-        private static extern FinishClientLoginResultHandle finish_client_login([MarshalAs(UnmanagedType.LPUTF8Str)] string clientLoginState, [MarshalAs(UnmanagedType.LPUTF8Str)] string serverLoginResponse, byte[] password,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientIdentifier, [MarshalAs(UnmanagedType.LPUTF8Str)] string? serverIdentifier, int configType, uint iterations, uint memory, uint parallelism);
+        private static extern FinishClientLoginResultHandle finish_client_login(
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string clientLoginState,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string serverLoginResponse,
+            byte[] password,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientIdentifier,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string? serverIdentifier,
+            int configType,
+            uint iterations,
+            uint memory,
+            uint parallelism);
     }
 }
