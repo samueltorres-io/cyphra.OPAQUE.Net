@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- `zeroize` 1.9.2 (from 1.9.1), `sha2` 0.11.3 (from 0.11.1) and `serde` 1.0.230 (from 1.0.229, which was yanked).
+- Advisory RUSTSEC-2026-0620 (`curve25519-dalek` AVX-512 backend) is ignored in `cargo audit` and `cargo deny`: that backend is compiled only by a nightly toolchain, so the published libraries are not affected. See `docs/security/secure-use.md`.
+- Test project: MSTest 4.5.3, Microsoft.NET.Test.Sdk 18.12.0, coverlet.collector 10.1.1.
+
 ## 2.0.1
 
 No change to the library's behavior or public API.

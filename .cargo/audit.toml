@@ -6,4 +6,9 @@ ignore = [
   # crypto-bigint arithmetic); only the optional `p256` feature does scalar math through it.
   # Remove once opaque-ke moves to elliptic-curve 0.14. Reviewed 2026-11-10. See docs/security/secure-use.md.
   "RUSTSEC-2026-0387",
+  # curve25519-dalek 4.1.3 AVX-512 scalar multiplication bug. In 4.x that backend is compiled only by a
+  # nightly rustc; the shipped build is pinned to stable (rust-toolchain.toml), so it is not affected.
+  # The fix (>= 5.1.0) is out of reach of opaque-ke 3.x. Remove once opaque-ke moves to it; do not
+  # switch to nightly before that. Reviewed 2026-12-12. See docs/security/secure-use.md.
+  "RUSTSEC-2026-0620",
 ]
