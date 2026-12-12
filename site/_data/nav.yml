@@ -1,0 +1,30 @@
+- title: Get started
+  items:
+    - { title: Introduction, url: /docs/ }
+    - { title: Quick start, url: /docs/guide/quick-start.html }
+    - { title: How OPAQUE works, url: /docs/guide/concepts.html }
+- title: Guides
+  items:
+    - { title: Registration and login, url: /docs/guide/usage.html }
+    - { title: ASP.NET Core, url: /docs/guide/aspnet-core.html }
+    - { title: Argon2id settings, url: /docs/guide/argon2id.html }
+    - { title: Errors and troubleshooting, url: /docs/guide/errors.html }
+    - { title: Supported platforms, url: /docs/guide/platforms.html }
+    - { title: Guide for AI agents, url: /llm.html }
+- title: Reference
+  items:
+    - { title: API reference, url: /docs/reference/api.html }
+    - { title: Changelog, url: /CHANGELOG.html }
+- title: Security
+  items:
+    - { title: Secure use and known limits, url: /docs/security/secure-use.html }
+    - { title: Security policy, url: /docs/security/policy.html }
+- title: Project
+  items:
+    - { title: How to contribute, url: /CONTRIBUTING.html }
+    - { title: Architecture, url: /docs/development/architecture.html }
+    - { title: Building and testing, url: /docs/development/building.html }
+    - { title: Packaging and releases, url: /docs/development/releasing.html }
+- title: Português
+  items:
+    - { title: Índice em português, url: /docs/README.pt-BR.html }

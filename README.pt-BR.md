@@ -7,7 +7,7 @@
 [![.NET 8 | 10](https://img.shields.io/badge/.NET-8%20%7C%2010-512BD4?logo=dotnet)](docs/guide/platforms.md)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-[Documentação](docs/README.pt-BR.md) · [Referência da API](docs/reference/api.md) · [Uso seguro](docs/security/secure-use.md) · [Guia para agentes de IA](llm.md) · [English](README.md)
+[Site](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/) · [Documentação](docs/README.pt-BR.md) · [Referência da API](docs/reference/api.md) · [Uso seguro](docs/security/secure-use.md) · [Guia para agentes de IA](llm.md) · [English](README.md)
 
 O Cyphra OPAQUE.Net implementa o OPAQUE, uma troca de chaves autenticada por senha: o cliente prova que conhece a senha sem enviá-la, e os dois lados terminam com a mesma chave de sessão. É uma API .NET sobre uma biblioteca nativa em Rust baseada no [opaque-ke](https://github.com/facebook/opaque-ke).
 
