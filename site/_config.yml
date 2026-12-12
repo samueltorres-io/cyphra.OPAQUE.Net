@@ -1,0 +1,10 @@
+title: Cyphra OPAQUE.Net
+description: Password login for .NET where the server never sees the password.
+url: https://samueltorres-io.github.io
+baseurl: /cyphra.OPAQUE.Net
+repository: samueltorres-io/cyphra.OPAQUE.Net
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+# The Pages plugins skip CONTRIBUTING.md unless it is named here.
+include: [CONTRIBUTING.md]

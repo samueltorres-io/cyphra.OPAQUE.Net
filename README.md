@@ -7,7 +7,7 @@
 [![.NET 8 | 10](https://img.shields.io/badge/.NET-8%20%7C%2010-512BD4?logo=dotnet)](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/guide/platforms.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/LICENSE)
 
-[Documentation](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/README.md) · [API reference](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/reference/api.md) · [Secure use](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/security/secure-use.md) · [Guide for AI agents](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/llm.md) · [Português](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/README.pt-BR.md)
+[Website](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/) · [Documentation](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/README.md) · [API reference](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/reference/api.md) · [Secure use](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/security/secure-use.md) · [Guide for AI agents](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/llm.md) · [Português](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/README.pt-BR.md)
 
 Cyphra OPAQUE.Net implements OPAQUE, a password-authenticated key exchange: the client proves it knows the password without sending it, and both sides end up with the same session key. It is a .NET API over a Rust native library built on [opaque-ke](https://github.com/facebook/opaque-ke).
 
