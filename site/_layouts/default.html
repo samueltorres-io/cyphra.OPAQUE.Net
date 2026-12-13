@@ -1,0 +1,92 @@
+{%- assign home = false -%}{%- if page.url == '/' -%}{%- assign home = true -%}{%- endif -%}
+{%- for g in site.data.nav -%}{%- for item in g.items -%}
+  {%- if found and next == nil -%}{%- assign next = item -%}{%- endif -%}
+  {%- if item.url == page.url -%}{%- assign found = item -%}{%- assign group = g.title -%}{%- assign prev = last -%}{%- endif -%}
+  {%- assign last = item -%}
+{%- endfor -%}{%- endfor -%}
+<!doctype html>
+<html lang="{% if page.path contains 'pt-BR' %}pt-BR{% else %}en{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{%- comment %} Documentation pages have no front matter: their first paragraph is the description. {% endcomment %}
+{%- if home %}{% assign title = site.title | append: ': OPAQUE password login for .NET' %}{% assign description = site.description %}
+{%- else %}{% assign title = found.title | append: ' | ' | append: site.title %}{% assign description = content | split: '</p>' | first | split: '<p>' | last | strip_html | normalize_whitespace | truncate: 200 %}{% if description.size < 60 %}{% assign description = site.description %}{% endif %}{% endif %}
+<title>{{ title }}</title>
+<meta name="description" content="{{ description | replace: '"', '&quot;' }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description | replace: '"', '&quot;' }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+{% unless home %}<link rel="alternate" type="text/markdown" href="{{ page.path | prepend: '/' | relative_url }}">{% endunless %}
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="preload" href="{{ '/fonts/hubot-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+<script src="{{ '/site.js' | relative_url }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/favicon.svg' | relative_url }}" alt="" width="30" height="30">Cyphra OPAQUE.Net</a>
+  <nav aria-label="Main">
+    <a href="{{ '/docs/guide/quick-start.html' | relative_url }}">Quick start</a>
+    <a href="{{ '/docs/' | relative_url }}"{% unless home %} aria-current="true"{% endunless %}>Docs</a>
+    <a href="{{ '/docs/reference/api.html' | relative_url }}">API</a>
+    <a href="https://www.nuget.org/packages/Cyphra.OPAQUE.Net">NuGet</a>
+    <a href="https://github.com/{{ site.repository }}">GitHub</a>
+  </nav>
+</header>
+{% if home %}
+<main id="content" class="home">{{ content }}</main>
+{% else %}
+<div class="docs">
+  <nav class="side" id="pages" aria-label="Documentation">
+    {% for g in site.data.nav %}
+    <h2>{{ g.title }}</h2>
+    <ul>{% for item in g.items %}
+      <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>{% endfor %}
+    </ul>
+    {% endfor %}
+  </nav>
+  <main id="content">
+    <p class="crumbs"><a href="{{ '/docs/' | relative_url }}">Docs</a>{% if group %}<span>{{ group }}</span>{% endif %}<a class="all" href="#pages">All pages</a></p>
+    <article class="prose">
+{{ content
+  | replace: '<table>', '<div class="scroll"><table>'
+  | replace: '</table>', '</table></div>'
+  | replace: '<p>[!NOTE]', '<p class="callout"><b>Note</b>'
+  | replace: '<p>[!IMPORTANT]', '<p class="callout strong"><b>Important</b>'
+  | replace: '<p>[!WARNING]', '<p class="callout strong"><b>Warning</b>'
+  | replace: '<p>[!CAUTION]', '<p class="callout strong"><b>Caution</b>'
+}}
+    </article>
+    <nav class="pager" aria-label="Previous and next page">
+      {% if prev %}<a href="{{ prev.url | relative_url }}"><span>Previous</span>{{ prev.title }}</a>{% else %}<i></i>{% endif %}
+      {% if next %}<a href="{{ next.url | relative_url }}"><span>Next</span>{{ next.title }}</a>{% endif %}
+    </nav>
+  </main>
+  <aside class="toc">
+    <nav aria-labelledby="toc-title" hidden><h2 id="toc-title">On this page</h2><ul></ul></nav>
+    <p><a href="https://github.com/{{ site.repository }}/blob/main/{{ page.path }}">Edit on GitHub</a></p>
+    <p><a href="https://github.com/{{ site.repository }}/issues">Report a problem</a></p>
+  </aside>
+</div>
+{% endif %}
+<footer class="foot">
+  <div><b>Cyphra OPAQUE.Net</b><p>MIT license. A security-focused fork of <a href="https://github.com/Vaultic-LLC/OPAQUE.Net">Vaultic-LLC/OPAQUE.Net</a>, built on <a href="https://github.com/facebook/opaque-ke">opaque-ke</a>.</p></div>
+  <ul>
+    <li><a href="{{ '/docs/security/policy.html' | relative_url }}">Report a vulnerability</a></li>
+    <li><a href="{{ '/CHANGELOG.html' | relative_url }}">Changelog</a></li>
+    <li><a href="{{ '/CONTRIBUTING.html' | relative_url }}">Contribute</a></li>
+    <li><a href="{{ '/docs/README.pt-BR.html' | relative_url }}" lang="pt-BR">Em português</a></li>
+    <li><a href="{{ '/llms.txt' | relative_url }}">llms.txt</a></li>
+  </ul>
+</footer>
+{% if content contains 'language-mermaid' %}
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js" integrity="sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO" crossorigin="anonymous"></script>
+{% endif %}
+</body>
+</html>

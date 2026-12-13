@@ -1,0 +1,24 @@
+---
+layout: null
+---
+# {{ site.title }}
+
+> {{ site.description }}
+
+- Install: `dotnet add package Cyphra.OPAQUE.Net`
+- Runs on: .NET 10 and .NET 8, on Windows, macOS and Linux (glibc 2.17 or newer), x64 and arm64
+- License: MIT
+- Source: https://github.com/{{ site.repository }}
+- Package: https://www.nuget.org/packages/Cyphra.OPAQUE.Net
+- Protocol: OPAQUE, an augmented password-authenticated key exchange (aPAKE). Implements draft-irtf-cfrg-opaque-16 through opaque-ke 3.0. Interoperability with RFC 9807 implementations is not guaranteed.
+
+Use it when a .NET desktop, command-line or service client logs in to your server with a password, and the server must never receive that password.
+
+Do not use it for logins in a browser (including Blazor WebAssembly), Android or iOS apps, Alpine or other musl systems, or web forms that post the password to the server.
+
+To write code with this library, start with the [guide for AI agents]({{ '/llm.md' | absolute_url }}).
+{% for g in site.data.nav %}
+## {{ g.title }}
+{% for item in g.items %}{% assign md = item.url | replace: '.html', '.md' %}{% if md == '/docs/' %}{% assign md = '/docs/README.md' %}{% endif %}
+- [{{ item.title }}]({{ md | absolute_url }}){% endfor %}
+{% endfor %}

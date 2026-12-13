@@ -1,5 +1,5 @@
 use crate::csharp;
-use argon2::Argon2;
+use crate::ksf::KeyStretchingFunctionConfig;
 use libc::c_char;
 use std::any::Any;
 use std::collections::HashMap;
@@ -61,22 +61,6 @@ macro_rules! result_string {
 pub struct CustomIdentifiers {
     pub client: Option<String>,
     pub server: Option<String>,
-}
-
-#[derive(Default)]
-pub struct CustomKsf {
-    pub argon: Argon2<'static>,
-}
-
-#[derive(Debug)]
-pub enum KeyStretchingFunctionConfig {
-    RfcDraftRecommended,
-    MemoryConstrained,
-    Custom {
-        iterations: u32,
-        memory: u32,
-        parallelism: u32,
-    },
 }
 
 pub struct CreateServerRegistrationResponseParams {

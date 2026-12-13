@@ -1,5 +1,3 @@
-[Docs](../README.md) › Development › **Packaging and releases**
-
 # Packaging and releases
 
 ## Packaging rules
@@ -22,8 +20,22 @@ dotnet pack .Net/OPAQUE.Net/OPAQUE.Net.csproj --configuration Release --output .
    - A tag without the leading `v` (for example `2.0.0`) fails the workflow before packing.
    - To fix it, delete the release and the tag, then create them again with the `v`.
 4. Publishing the release starts the `publish` workflow. Follow it in the Actions tab.
+5. Approve the deployment when the run reaches the `deploy` job: it waits for a reviewer of the `nuget` environment, and nothing is pushed to NuGet.org before that.
+
+> [!CAUTION]
+> A version published on NuGet.org cannot be replaced. Check the version and the changelog before you approve.
 
 ## The `publish` workflow
+
+```mermaid
+flowchart LR
+    A["GitHub release<br/>tag vX.Y.Z"] --> B["Build and test<br/>6 platforms"]
+    B --> C["Pack and verify"]
+    C --> D{"Reviewer<br/>approves"}
+    D --> E["Sign provenance"]
+    E --> F["GitHub release assets"]
+    F --> G["NuGet.org"]
+```
 
 `.github/workflows/publish.yaml` runs only when a GitHub release is **published**. It:
 
@@ -34,7 +46,3 @@ dotnet pack .Net/OPAQUE.Net/OPAQUE.Net.csproj --configuration Release --output .
 5. pushes the package to NuGet.org using OIDC (trusted publishing).
 
 Release assets are uploaded without `--clobber`, so a rerun cannot make GitHub and NuGet diverge. Users can verify a package as described in [verifying a release](../guide/platforms.md#verifying-a-release).
-
----
-
-**Previous:** [Building and testing](building.md) · **Back to:** [Documentation index](../README.md)

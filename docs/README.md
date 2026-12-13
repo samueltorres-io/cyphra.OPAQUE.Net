@@ -1,55 +1,46 @@
-# Cyphra OPAQUE.Net documentation
+# Introduction
 
-Cyphra OPAQUE.Net is a .NET wrapper (`net8.0` and `net10.0`) around a Rust implementation of the [OPAQUE](https://datatracker.ietf.org/doc/draft-irtf-cfrg-opaque/) password-authenticated key-exchange protocol: the server authenticates a user without ever receiving the password, and both sides derive a session key.
+Cyphra OPAQUE.Net adds password login to .NET applications in which the server never receives the password, not even during registration. It implements OPAQUE, a password-authenticated key exchange: the client proves it knows the password, and both sides end up with the same session key.
 
-The project is a security-focused fork of [Vaultic-LLC/OPAQUE.Net](https://github.com/Vaultic-LLC/OPAQUE.Net). Upgrading from 1.x? Read the [migration guide in the changelog](../CHANGELOG.md#migrating-from-1x) first.
-
-Também disponível em [português](README.pt-BR.md) (índice).
-
-## Where to start
-
-| I want to… | Read |
-| --- | --- |
-| Add OPAQUE login to my application | [Usage and protocol flow](guide/usage.md), then [API reference](reference/api.md) |
-| Know which platforms and runtimes are supported | [Supported platforms](guide/platforms.md) |
-| Deploy it safely | [Secure use and known limits](security/secure-use.md) |
-| Report a vulnerability | [Security policy](security/policy.md) |
-| Understand how .NET and Rust fit together | [Architecture](development/architecture.md) |
-| Build, test or add a platform | [Building and testing](development/building.md) |
-| Cut a release | [Packaging and releases](development/releasing.md) |
-
-## Map
-
-```text
-docs/
-├── guide/                 using the library
-│   ├── usage.md           server setup, registration, login, Argon2id, failure handling
-│   └── platforms.md       supported RIDs, unsupported targets, native loading, release verification
-├── reference/
-│   └── api.md             public classes, result objects, KSFConfig, exceptions
-├── security/
-│   ├── policy.md          supported versions, private reporting, security-sensitive changes
-│   └── secure-use.md      deployment requirements, design notes and known limits
-└── development/           contributing to the library
-    ├── architecture.md    layers, native boundary, state, ABI evolution
-    ├── building.md        prerequisites, native builds, tests, adding a platform
-    └── releasing.md       packaging rules, release checklist, publish workflow
+```mermaid
+flowchart LR
+    subgraph D["User's device"]
+        U["Password"] --> C["OpaqueClient"]
+    end
+    subgraph S["Your server"]
+        O["OpaqueServer"] --> R["Registration record<br/>(instead of a password hash)"]
+    end
+    C <-- "protocol messages, never the password" --> O
 ```
 
-Outside `docs/`: [CONTRIBUTING.md](../CONTRIBUTING.md) (workflow and pull requests) and [CHANGELOG.md](../CHANGELOG.md) (release history and migrations).
+The library is a .NET API over a Rust core built on [opaque-ke](https://github.com/facebook/opaque-ke). Your application keeps its own database, transport and sessions.
 
-## Important terms
+> [!IMPORTANT]
+> `OpaqueClient` runs where the user types the password, and it needs a native library. Browsers, Android, iOS and Alpine are not supported. Check [supported platforms](guide/platforms.md) first.
 
-| Term | Meaning |
+## Start here
+
+| I want to | Read |
 | --- | --- |
-| `serverSetup` | The server's long-term OPAQUE setup secret. Store it as a secret; changing it invalidates existing registration records. See [server setup](guide/usage.md#server-setup). |
-| Registration record | The verifier/credential record the server stores after registration. It is not the user's plaintext password. |
-| Sealed login state | The server's login state between the two login steps, encrypted and bound to `serverSetup`, the user identifier and a two-minute expiry. See [login](guide/usage.md#login). |
-| Export key | A stable key available to the client after registration or login, never to the server. |
-| Session key | A key derived by both client and server during a successful login. |
-| `KSFConfig` | The Argon2id key-stretching profile; part of the credential format. See [Argon2id settings](guide/usage.md#argon2id-settings). |
-| Native library | The Rust `cdylib` loaded by the .NET wrapper through C ABI functions. See [architecture](development/architecture.md). |
+| See it work in five minutes | [Quick start](guide/quick-start.md) |
+| Understand the protocol | [How OPAQUE works](guide/concepts.md) |
+| Add it to my application | [Registration and login](guide/usage.md), then [ASP.NET Core](guide/aspnet-core.md) |
+| Let a coding agent add it | [Guide for AI agents](../llm.md) |
+| Look up a method | [API reference](reference/api.md) |
+| Prepare for production | [Secure use and known limits](security/secure-use.md) |
+| Upgrade from 1.x | [Migration notes](../CHANGELOG.md#migrating-from-1x) |
 
-## Security model in one paragraph
+## Requirements
 
-OPAQUE keeps the password away from the server during registration and login. It does not make weak passwords safe, remove the need for TLS, or protect an application from endpoint compromise. Applications must still protect transport, account identifiers, server secrets, stored records and derived keys, and must never log passwords, protocol state, keys or `serverSetup`. Read [secure use and known limits](security/secure-use.md) before deploying.
+| | Supported |
+| --- | --- |
+| Frameworks | .NET 8 and .NET 10 |
+| Operating systems | Windows, macOS and Linux with glibc 2.17 or newer |
+| Architectures | x64 and arm64 |
+| Memory on the client | 64 MiB per registration or login, with the default settings |
+
+## About the project
+
+This is a security-focused fork of [Vaultic-LLC/OPAQUE.Net](https://github.com/Vaultic-LLC/OPAQUE.Net), under the MIT license. To take part, read [how to contribute](../CONTRIBUTING.md). To report a vulnerability, follow the [security policy](security/policy.md).
+
+Também há um [índice em português](README.pt-BR.md).

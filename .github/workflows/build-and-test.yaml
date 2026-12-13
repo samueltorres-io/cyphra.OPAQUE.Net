@@ -1,7 +1,7 @@
 # Builds the Rust native library for every supported runtime identifier and runs the .NET test
 # suite against each one on a runner of that exact architecture.
 #
-# This is the gate for pull requests into main. It is also exposed via workflow_call so that
+# This is the gate for pull requests into main and develop. It is also exposed via workflow_call so that
 # publish.yaml can reuse the matrix rather than duplicate it — jobs from a called workflow
 # run inside the same workflow run, so the artifacts uploaded here are downloadable by the caller.
 #

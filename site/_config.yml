@@ -1,0 +1,11 @@
+title: Cyphra OPAQUE.Net
+description: Open source .NET library for password login with the OPAQUE protocol. The server never receives the password, and both sides get the same session key.
+url: https://samueltorres-io.github.io
+baseurl: /cyphra.OPAQUE.Net
+repository: samueltorres-io/cyphra.OPAQUE.Net
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+# The Pages plugins skip CONTRIBUTING.md unless it is named here.
+include: [CONTRIBUTING.md]
+plugins: [jekyll-sitemap]

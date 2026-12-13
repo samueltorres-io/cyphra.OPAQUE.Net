@@ -1,5 +1,3 @@
-[Docs](../README.md) › Development › **Building and testing**
-
 # Building and testing
 
 ## Prerequisites
@@ -22,7 +20,7 @@ The Rust library is built for six runtime identifiers. Each build is copied into
 | `osx-x64` | `x86_64-apple-darwin` | `libopaque-x64.dylib` | `cargo build` |
 | `osx-arm64` | `aarch64-apple-darwin` | `libopaque.dylib` | `cargo build` |
 
-These files are git-ignored build products: never commit them. What users get on each platform is described in [supported platforms](../guide/platforms.md).
+These files are git-ignored build products. Never commit them.
 
 ## Native build on the host
 
@@ -36,7 +34,8 @@ Copy `target/<rust-target>/release/<library>` to the corresponding asset in `.Ne
 file .Net/OPAQUE.Net/libopaque.so
 ```
 
-`dotnet test` copies whichever native library is on disk. **Rebuild and copy it after every change under `src/` or to `Cargo.lock`**, or a stale binary makes the tests pass against old code.
+> [!WARNING]
+> `dotnet test` uses whichever native library is on disk. Rebuild and copy it after every change under `src/` or to `Cargo.lock`, or the tests pass against old code.
 
 ## Linux compatibility build
 
@@ -68,7 +67,7 @@ cargo test --all-features --locked
 dotnet test .Net/Test/Test.csproj --configuration Release
 ```
 
-The Rust tests cover the protocol, sealed-state expiry and clock skew, and FFI string and handle handling. The .NET tests (MSTest) cover:
+The Rust tests cover the protocol (`src/tests.rs`), sealed-state expiry and clock skew, and FFI string and handle handling. The .NET tests (MSTest, one file per topic in `.Net/Test`) cover:
 
 - registration and login with each KSF profile;
 - incorrect passwords and identifier or KSF mismatches;
@@ -80,6 +79,15 @@ The Rust tests cover the protocol, sealed-state expiry and clock skew, and FFI s
 
 ## Continuous integration
 
+```mermaid
+flowchart LR
+    PR["Pull request"] --> N["Native build<br/>6 platforms"]
+    PR --> AU["cargo audit<br/>cargo deny"]
+    N --> CH["Architecture, glibc<br/>and import checks"]
+    CH --> T["Rust and .NET tests"]
+    T --> P["Package layout"]
+```
+
 The `Build and test` workflow (`.github/workflows/build-and-test.yaml`) runs on every pull request into `main` and `develop`, and is reused by the release workflow. For each of the six RIDs it:
 
 1. builds the native library;
@@ -87,6 +95,20 @@ The `Build and test` workflow (`.github/workflows/build-and-test.yaml`) runs on 
 3. runs the Rust and .NET tests.
 
 It also audits dependencies (`cargo audit`, `cargo deny check`) and verifies the package layout with `scripts/pack-and-verify.sh`.
+
+## Project site
+
+<https://samueltorres-io.github.io/cyphra.OPAQUE.Net/> is the home page in `site/` plus the Markdown files of this repository, converted by Jekyll. Edit the Markdown as usual; a new file in `docs/` also needs an entry in `site/_data/nav.yml`. `.github/workflows/pages.yaml` builds the site on pull requests and publishes it from `main`.
+
+To build it locally with the same image as CI, then open <http://localhost:8000/cyphra.OPAQUE.Net/>:
+
+```sh
+rm -rf target/site && scripts/build-site.sh target/site/src
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e GITHUB_WORKSPACE=/w -e INPUT_SOURCE=src \
+  -e INPUT_DESTINATION=out/cyphra.OPAQUE.Net -e GITHUB_REPOSITORY=samueltorres-io/cyphra.OPAQUE.Net \
+  -v "$PWD/target/site:/w" ghcr.io/actions/jekyll-build-pages:v1.0.13
+python3 -m http.server -d target/site/out
+```
 
 ## Adding a platform
 
@@ -96,7 +118,3 @@ Update the [native assets](#native-assets) table and all of the following togeth
 2. the build/test matrix in `.github/workflows/build-and-test.yaml`;
 3. the staging list and expected package entries in `scripts/pack-and-verify.sh` (run by `publish.yaml` and on every pull request);
 4. the RID table in [supported platforms](../guide/platforms.md) and the tests.
-
----
-
-**Previous:** [Architecture](architecture.md) · **Next:** [Packaging and releases](releasing.md)

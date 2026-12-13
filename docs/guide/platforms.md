@@ -1,42 +1,61 @@
-[Docs](../README.md) › Guide › **Supported platforms**
-
 # Supported platforms
 
-The package targets .NET 8 and .NET 10 (`net8.0` and `net10.0`) and ships the Rust native library for six runtime identifiers (RIDs). The right one is picked by the .NET runtime identifier of your application; there is nothing to configure.
+The package targets `net8.0` and `net10.0` and ships a native library for six platforms. .NET picks the right one, so there is nothing to configure.
 
-| RID | Operating system | Notes |
+| Runtime identifier | System | Notes |
 | --- | --- | --- |
-| `linux-x64` | Linux (glibc) | glibc 2.17 or newer |
-| `linux-arm64` | Linux (glibc) | glibc 2.17 or newer |
-| `win-x64` | Windows | C runtime linked statically: imports only system DLLs |
-| `win-arm64` | Windows | C runtime linked statically: imports only system DLLs |
-| `osx-x64` | macOS (Intel) | |
-| `osx-arm64` | macOS (Apple silicon) | |
+| `linux-x64` | Linux, x64 | glibc 2.17 or newer |
+| `linux-arm64` | Linux, arm64 | glibc 2.17 or newer |
+| `win-x64` | Windows, x64 | No Visual C++ runtime needed |
+| `win-arm64` | Windows, arm64 | No Visual C++ runtime needed |
+| `osx-x64` | macOS, Intel | |
+| `osx-arm64` | macOS, Apple silicon | |
 
-How each binary is built is in [Building and testing](../development/building.md#native-assets).
+> [!NOTE]
+> Microsoft support for .NET 8 ended on 2026-11-10. The package still includes it, but prefer .NET 10.
 
-## Unsupported runtime identifiers
+## Unsupported platforms
 
-Only the six RIDs above have a native library. Linux support is **glibc only**: `linux-musl-x64`/`linux-musl-arm64` (Alpine), `win-x86`, `linux-arm`, `linux-x86`, Android, iOS, tvOS, browser and WASI have none, and the glibc `libopaque.so` cannot load on musl.
+The client needs the native library too, so this applies to both sides.
 
-- **Build time.** Restoring or publishing for one of them (`-r <rid>`) emits warning `OPAQUE001` naming the RID. To make it fail the build, add `<WarningsAsErrors>$(WarningsAsErrors);OPAQUE001</WarningsAsErrors>` to your project.
-- **Run time.** The app starts, but the first call throws `DllNotFoundException` (with the probed directories) or `BadImageFormatException`. These are never mapped to a failed login (see [failure handling](usage.md#failure-handling)).
-- **Alpine.** Use a glibc base image (for example the Debian-based `mcr.microsoft.com/dotnet/runtime` or `aspnet` images). A musl binary is not shipped; adding one is described in [adding a platform](../development/building.md#adding-a-platform).
+| Platform | Alternative |
+| --- | --- |
+| Browsers, including Blazor WebAssembly | None in this library |
+| Android, iOS and tvOS | None in this library |
+| Alpine and other musl systems | Use a Debian-based image, such as the default `mcr.microsoft.com/dotnet/aspnet` |
+| 32-bit systems (`win-x86`, `linux-x86`, `linux-arm`) | None in this library |
+
+Building with `-r` for one of them emits the warning `OPAQUE001`. To make it fail the build, add this to your project:
+
+```xml
+<PropertyGroup>
+  <WarningsAsErrors>$(WarningsAsErrors);OPAQUE001</WarningsAsErrors>
+</PropertyGroup>
+```
+
+If such an application runs anyway, the first call throws `DllNotFoundException` or `BadImageFormatException`. It never looks like a failed login.
+
+To add a platform, see [building and testing](../development/building.md#adding-a-platform).
 
 ## How the native library is loaded
 
-The native library is loaded only from the directories the .NET host resolved for your application: the `runtimes/<rid>/native` assets, the application directory and the assembly directory. The operating-system search path (`LD_LIBRARY_PATH`, `PATH`, the working directory) is never consulted, so a library planted there is not picked up. A missing or unloadable library throws `DllNotFoundException` listing the probed directories.
+The library is loaded only from the directories that .NET resolved for your application:
 
-If another component registers a `DllImport` resolver for this assembly first, that resolver decides where the library comes from and the restriction above no longer applies; the library writes a trace warning when this happens. Keep the application directory unwritable by untrusted users. Details in [native library loading](../security/secure-use.md#design-notes-and-known-limits).
+1. the `runtimes/<rid>/native` assets of the package;
+2. the application directory;
+3. the directory of the assembly.
+
+`LD_LIBRARY_PATH`, `PATH` and the working directory are never searched, so a library planted there is not picked up. If no directory has it, the `DllNotFoundException` lists the ones that were tried.
+
+> [!WARNING]
+> Keep the application directory unwritable by untrusted users. And if another component registers a `DllImport` resolver for this assembly first, that resolver decides where the library comes from. A trace warning is written when this happens.
 
 ## Verifying a release
 
-Each release package carries signed build provenance (SLSA, via GitHub artifact attestations) and a `.sha256` file attached to the GitHub release. Verify a downloaded package with:
+Every release has signed build provenance (SLSA) and a SHA-256 file. Download the package from the [GitHub release](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/releases) and run:
 
 ```sh
 gh attestation verify Cyphra.OPAQUE.Net.<version>.nupkg -R samueltorres-io/cyphra.OPAQUE.Net
 ```
 
----
-
-**Previous:** [Usage and protocol flow](usage.md) · **Next:** [API reference](../reference/api.md)
+The copy on NuGet.org does not verify this way, because NuGet.org adds its own signature to the file.

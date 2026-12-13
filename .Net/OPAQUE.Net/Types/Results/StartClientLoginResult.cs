@@ -1,4 +1,4 @@
-﻿namespace OPAQUE.Net.Types.Results
+namespace OPAQUE.Net.Types.Results
 {
     public class StartClientLoginResult
     {

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- .NET 8 leaves support on 2026-11-10; net10.0 is the current LTS. Both ship in lib/. -->
+    <!-- .NET 8 left support on 2026-11-10 but still ships for existing users; net10.0 is the current LTS. -->
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -13,12 +13,12 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <DebugType>embedded</DebugType>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
-    <PackageTags>Opaque, library</PackageTags>
+    <PackageTags>opaque pake apake password authentication login security cryptography</PackageTags>
     <PackageId>Cyphra.OPAQUE.Net</PackageId>
     <Title>Cyphra OPAQUE.Net</Title>
     <Authors>Cyphra contributors</Authors>
     <Company>Cyphra</Company>
-    <Description>OPAQUE protocol implementation for .NET</Description>
+    <Description>Password login for .NET where the server never sees the password: the OPAQUE protocol (augmented PAKE) over a Rust native library.</Description>
     <RepositoryUrl>https://github.com/samueltorres-io/cyphra.OPAQUE.Net</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
@@ -142,8 +142,7 @@
   </ItemGroup>
 
   <!--
-    A missing file makes <None Update> a silent no-op, which would produce a package quietly missing
-    a platform. Fail the pack instead.
+    Fail the pack, naming the file, if any platform's library is missing.
 
     The natives are untracked build products, so a file that merely exists on disk may be a stale
     local build. Only CI (publish.yaml stages freshly built artifacts) may pack; a local pack must

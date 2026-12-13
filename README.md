@@ -1,73 +1,122 @@
 # Cyphra OPAQUE.Net
 
-Secure password authentication for .NET using the [OPAQUE protocol](https://datatracker.ietf.org/doc/draft-irtf-cfrg-opaque/), as implemented by [opaque-ke](https://github.com/facebook/opaque-ke) 3.0 (draft-irtf-cfrg-opaque-16). Records and messages are not guaranteed to interoperate with other drafts or with the published RFC.
+**Password login for .NET where the server never sees the password.**
 
-This project is a fork of [Vaultic-LLC/OPAQUE.Net](https://github.com/Vaultic-LLC/OPAQUE.Net). Its goal is to improve the library, keep it maintained, and strengthen its security over time.
+[![NuGet](https://img.shields.io/nuget/v/Cyphra.OPAQUE.Net?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
+[![Downloads](https://img.shields.io/nuget/dt/Cyphra.OPAQUE.Net?label=downloads)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
+[![.NET 8 | 10](https://img.shields.io/badge/.NET-8%20%7C%2010-512BD4?logo=dotnet)](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/guide/platforms.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/LICENSE)
 
-OPAQUE is a password-authenticated key-exchange protocol: the server can authenticate a user without learning the user's password, and both sides derive a session key after login. The implementation combines a .NET API with a Rust native library.
+[Website](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/) · [Documentation](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/README.md) · [API reference](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/reference/api.md) · [Secure use](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/security/secure-use.md) · [Guide for AI agents](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/llm.md) · [Português](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/README.pt-BR.md)
+
+Cyphra OPAQUE.Net implements OPAQUE, a password-authenticated key exchange: the client proves it knows the password without sending it, and both sides end up with the same session key. It is a .NET API over a Rust native library built on [opaque-ke](https://github.com/facebook/opaque-ke).
+
+## Why OPAQUE
+
+| | Password hash on the server (bcrypt, Argon2) | OPAQUE |
+| --- | --- | --- |
+| Server receives the password | At every login | Never, not even at registration |
+| Password can leak through server logs or memory | Yes | No |
+| Stolen database | Offline guessing can start at once | Offline guessing also needs `serverSetup`, and cannot be precomputed |
+| Result of a login | Yes or no | Yes or no, plus a session key shared by both sides |
+
+OPAQUE does not make weak passwords strong, and it does not replace TLS or rate limiting.
+
+## How a login works
+
+```text
+  CLIENT  has the password                  SERVER  has serverSetup and the record
+
+  StartLogin(password)
+        ------------- StartLoginRequest ------------->  StartSealedLogin
+                                                        keeps SealedLoginState
+        <-------------- LoginResponse ----------------
+  FinishLogin(password)
+        ------------- FinishLoginRequest ------------>  FinishSealedLogin
+
+  SessionKey                        ==                  serverSessionKey
+```
 
 ## Quick start
-
-Install the NuGet package:
 
 ```sh
 dotnet add package Cyphra.OPAQUE.Net
 ```
 
-Use one `OpaqueServer` and one `OpaqueClient` to complete registration once, then repeat the login flow whenever the user authenticates:
+This program registers a user and logs in. Both sides run in one process only to keep the example short: in a real application `OpaqueClient` runs on the user's device and `OpaqueServer` on your server.
 
 ```csharp
 using OPAQUE.Net;
-using OPAQUE.Net.Types.Results;
 
-var server = new OpaqueServer();
 var client = new OpaqueClient();
+var server = new OpaqueServer();
+var replayCache = new LoginStateReplayCache(); // one per process
 
-// Generate once and store securely. It protects the server's long-term key.
-server.CreateSetup(out string? serverSetup);
+const string user = "user-123";
+const string password = "correct horse battery staple";
 
-// Client: registration step 1
-client.StartRegistration("correct horse battery staple",
-    out StartClientRegistrationResult? registrationStart);
+// Once per deployment. A long-term secret: keep it in a secrets manager.
+server.CreateSetup(out var serverSetup);
 
-// Server: registration step 2
-server.CreateRegistrationResponse(
-    serverSetup!, "user-123", registrationStart!.RegistrationRequest,
-    out string? registrationResponse);
+// Registration, once per user
+client.StartRegistration(password, out var regStart);
+server.CreateRegistrationResponse(serverSetup!, user, regStart!.RegistrationRequest, out var regResponse);
+client.FinishRegistration(password, regResponse!, regStart.ClientRegistrationState, out var regFinish);
+string record = regFinish!.RegistrationRecord; // the server stores this with the account
 
-// Client: registration step 3
-client.FinishRegistration(
-    "correct horse battery staple", registrationResponse!,
-    registrationStart.ClientRegistrationState,
-    out FinishClientRegistrationResult? registrationFinish);
+// Login, every time
+client.StartLogin(password, out var loginStart);
+server.StartSealedLogin(serverSetup!, loginStart!.StartLoginRequest, user, record, out var serverStart, out _);
 
-// Store registrationFinish.RegistrationRecord with the user account.
+if (!client.FinishLogin(loginStart.ClientLoginState, serverStart!.LoginResponse, password, out var loginFinish))
+    throw new Exception("Invalid credentials.");
+
+if (!server.FinishSealedLogin(serverSetup!, user, serverStart.SealedLoginState,
+        loginFinish!.FinishLoginRequest, replayCache.TryConsume, out var serverSessionKey))
+    throw new Exception("Login failed.");
+
+Console.WriteLine(loginFinish.SessionKey == serverSessionKey); // True
 ```
 
-For the complete registration and login sequence, result handling, identifiers, Argon2id settings, native builds, and security guidance, see the [documentation](docs/README.md).
+Every method returns `false` on failure, so check each one in production. The [usage guide](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/guide/usage.md) shows the checked version, and [llm.md](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/llm.md) has a complete ASP.NET Core server and client.
 
 ## Supported platforms
 
-The package targets .NET 8 and .NET 10 and includes native binaries for Windows, Linux, and macOS on x64 and arm64.
+| | x64 | arm64 |
+| --- | :---: | :---: |
+| Linux (glibc 2.17 or newer) | ✅ | ✅ |
+| Windows | ✅ | ✅ |
+| macOS | ✅ | ✅ |
 
-The correct native library is selected by the .NET runtime identifier. Linux support is glibc only: Alpine/musl (`linux-musl-*`) and other runtime identifiers such as `win-x86` or `linux-arm` have no native library, and building for them emits warning `OPAQUE001`. See [supported platforms](docs/guide/platforms.md) for details.
+The client needs the native library too, so **browsers (WebAssembly), Android, iOS and Alpine/musl are not supported**. Building for an unsupported runtime emits warning `OPAQUE001`. See [supported platforms](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/guide/platforms.md).
 
-The native library is loaded only from the directories the .NET host resolved for your application (the `runtimes/<rid>/native` assets, the application and assembly directories). A missing or unloadable library throws `DllNotFoundException` listing the probed directories; the operating-system search path (`LD_LIBRARY_PATH`, `PATH`, working directory) is never consulted.
+## Before you deploy
 
-### Verifying a release
+- Protect `serverSetup`. Losing it invalidates every registration record.
+- Run `OpaqueClient` where the user types the password. Sending the password to the server to run it there defeats the protocol.
+- Use TLS, and rate-limit login attempts per account and per source.
+- Return the same error for every failure, and never log passwords, records, states or keys.
 
-Each release package carries signed build provenance. Verify a downloaded `.nupkg` with `gh attestation verify <file>.nupkg -R samueltorres-io/cyphra.OPAQUE.Net`.
+The full list is in [secure use and known limits](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/security/secure-use.md). This library does not replace a threat model or a security review of your application.
 
-## Project status
+## Verify a release
 
-This is an actively maintained security-focused fork. Changes that affect cryptography, native interop, serialization, password handling, or supported runtimes require tests and careful review. This library does not replace a threat model or an application-level security review.
+Every package carries signed build provenance. Download the `.nupkg` from the [GitHub release](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/releases) (NuGet.org adds its own signature, which changes the file) and run:
 
-## Contributing and security
+```sh
+gh attestation verify Cyphra.OPAQUE.Net.<version>.nupkg -R samueltorres-io/cyphra.OPAQUE.Net
+```
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-- Report vulnerabilities privately according to [the security policy](docs/security/policy.md).
-- Documentation is also available in [Portuguese](README.pt-BR.md).
+## Background
 
-## License
+- **Paper:** S. Jarecki, H. Krawczyk and J. Xu, [*OPAQUE: An Asymmetric PAKE Protocol Secure Against Pre-Computation Attacks*](https://eprint.iacr.org/2018/163), 2018.
+- **Specification:** [RFC 9807](https://www.rfc-editor.org/rfc/rfc9807), July 2025.
+- **What this library implements:** draft-irtf-cfrg-opaque-16, through opaque-ke 3.0. Records and messages are not guaranteed to interoperate with RFC 9807 or with other drafts.
 
-See [LICENSE](LICENSE).
+This is a maintained, security-focused fork of [Vaultic-LLC/OPAQUE.Net](https://github.com/Vaultic-LLC/OPAQUE.Net).
+
+## Contributing
+
+Read [CONTRIBUTING.md](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/CONTRIBUTING.md) before opening a pull request. Report vulnerabilities privately, as described in the [security policy](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/security/policy.md).
+
+Licensed under the [MIT License](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/LICENSE).
