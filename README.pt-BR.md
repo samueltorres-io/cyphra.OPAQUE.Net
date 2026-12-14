@@ -9,6 +9,8 @@
 
 [Site](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/) · [Documentação](docs/README.pt-BR.md) · [Referência da API](docs/reference/api.md) · [Uso seguro](docs/security/secure-use.md) · [Guia para agentes de IA](llm.md) · [English](README.md)
 
+![Como o OPAQUE funciona: o cliente cega a senha localmente, cliente e servidor trocam um token cego, uma resposta OPRF e uma troca de chaves, e os dois terminam com a mesma chave de sessão. O servidor não armazena a senha.](site/img.jpeg)
+
 O Cyphra OPAQUE.Net implementa o OPAQUE, uma troca de chaves autenticada por senha: o cliente prova que conhece a senha sem enviá-la, e os dois lados terminam com a mesma chave de sessão. É uma API .NET sobre uma biblioteca nativa em Rust baseada no [opaque-ke](https://github.com/facebook/opaque-ke).
 
 ## Por que OPAQUE
