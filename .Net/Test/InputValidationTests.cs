@@ -51,8 +51,10 @@ namespace Test
 
             foreach (string garbage in new[] { "x", "!!!", "AAAA", new string('A', 200), "////" })
             {
-                Assert.IsFalse(server.GetPublicKey(garbage, out _));
-                Assert.IsFalse(server.CreateRegistrationResponse(garbage, User, garbage, out _));
+                Assert.IsFalse(server.GetPublicKey(garbage, out string? publicKey));
+                Assert.IsNull(publicKey);
+                Assert.IsFalse(server.CreateRegistrationResponse(garbage, User, garbage, out string? response));
+                Assert.IsNull(response);
                 Assert.IsFalse(server.CreateRegistrationResponse(setup!, User, garbage, out _));
                 Assert.IsFalse(server.StartSealedLogin(setup!, garbage, User, null, out _, out _));
                 Assert.IsFalse(server.FinishSealedLogin(setup!, User, garbage, garbage, _ => true, out _));

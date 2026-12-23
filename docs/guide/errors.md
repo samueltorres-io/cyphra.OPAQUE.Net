@@ -15,7 +15,7 @@ flowchart TD
 
 | Outcome | Cause | What to do |
 | --- | --- | --- |
-| Returns `false` | Wrong password, unknown user, altered or expired message, different identifiers or Argon2id settings | Give the generic answer |
+| Returns `false` | Wrong password, unknown user, altered or expired message, different identifiers or Argon2id settings, or not enough memory for Argon2id | Give the generic answer |
 | Throws `ArgumentException` | Input that is empty, too long, or has a NUL or an unpaired surrogate | If it came from a remote user, give the same generic answer |
 | `StartSealedLogin` returns `false` and sets its `Exception` output | Fault in the call to the native library | Log it on the server, give the generic answer |
 | Throws `DllNotFoundException`, `BadImageFormatException` or `EntryPointNotFoundException` | The native library is missing or is for another platform | Do not turn it into a failed login. Fix the deployment |
@@ -47,6 +47,7 @@ catch (ArgumentException)
 | Build warning `OPAQUE001` | The project targets a platform with no native library |
 | Every login fails at `FinishLogin` | `serverSetup`, the user identifier, the extra identifiers or the Argon2id settings are not the ones used at registration |
 | `FinishSealedLogin` returns `false` after a good `FinishLogin` | The state is older than two minutes, was already used, or belongs to another user. Or the server clocks are not synchronized |
+| `FinishLogin` fails only on some devices, with `RfcDraftRecommended` or a large `Custom` profile | The device could not allocate the Argon2id memory. Use a [smaller profile](argon2id.md#change-it-later) |
 | Every login fails after a deployment | A new `serverSetup` was generated. Restore the old one |
 | Login fails only for passwords with accents | The two devices encode the same text differently. Normalize the password to NFC before both registration and login |
 | The interface freezes for a moment | Argon2id is running on the UI thread. [Move it to the background](aspnet-core.md#keep-the-client-responsive) |

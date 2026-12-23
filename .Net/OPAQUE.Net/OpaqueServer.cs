@@ -31,15 +31,7 @@ namespace OPAQUE.Net
         {
             ParamGuard.ThrowIfInvalid(serverSetup, ParamGuard.MaximumProtocolMessageLength, nameof(serverSetup), required: true);
 
-            byte[] setup = ParamGuard.ToNativeUtf8(serverSetup);
-            try
-            {
-                publicKey = FunctionHelper.TryExecute(() => get_server_public_key(setup)?.GetAndRelease());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(setup);
-            }
+            publicKey = FunctionHelper.TryExecuteWithSecret(serverSetup, setup => get_server_public_key(setup)?.GetAndRelease());
             return !string.IsNullOrEmpty(publicKey);
         }
 
@@ -57,16 +49,8 @@ namespace OPAQUE.Net
             ParamGuard.ThrowIfInvalid(userIdentifier, ParamGuard.MaximumIdentifierLength, nameof(userIdentifier), required: true);
             ParamGuard.ThrowIfInvalid(registrationRequest, ParamGuard.MaximumProtocolMessageLength, nameof(registrationRequest), required: true);
 
-            byte[] setup = ParamGuard.ToNativeUtf8(serverSetup);
-            try
-            {
-                registrationResponse = FunctionHelper.TryExecute(() => create_server_registration_response(setup, userIdentifier,
-                    registrationRequest)?.GetAndRelease());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(setup);
-            }
+            registrationResponse = FunctionHelper.TryExecuteWithSecret(serverSetup, setup => create_server_registration_response(setup, userIdentifier,
+                registrationRequest)?.GetAndRelease());
 
             return !string.IsNullOrEmpty(registrationResponse);
         }
@@ -110,16 +94,8 @@ namespace OPAQUE.Net
             ParamGuard.ThrowIfInvalid(clientIdentity, ParamGuard.MaximumIdentifierLength, nameof(clientIdentity));
             ParamGuard.ThrowIfInvalid(serverIdentity, ParamGuard.MaximumIdentifierLength, nameof(serverIdentity));
 
-            byte[] setup = ParamGuard.ToNativeUtf8(serverSetup);
-            try
-            {
-                result = FunctionHelper.TryExecute(() => start_server_login_sealed(setup, startLoginRequest,
-                    userIdentifier, registrationRecord ?? "", clientIdentity ?? "", serverIdentity ?? "")?.GetAndRelease(), out e);
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(setup);
-            }
+            result = FunctionHelper.TryExecuteWithSecret(serverSetup, setup => start_server_login_sealed(setup, startLoginRequest,
+                userIdentifier, registrationRecord ?? "", clientIdentity ?? "", serverIdentity ?? "")?.GetAndRelease(), out e);
 
             return result != null;
         }
@@ -157,36 +133,18 @@ namespace OPAQUE.Net
             ParamGuard.ThrowIfInvalid(finishLoginRequest, ParamGuard.MaximumProtocolMessageLength, nameof(finishLoginRequest), required: true);
             ArgumentNullException.ThrowIfNull(tryConsume);
 
-            byte[] setup = ParamGuard.ToNativeUtf8(serverSetup);
-            try
+            // The key reaches the caller only once the state has been consumed, also when tryConsume throws.
+            serverSessionKey = null;
+            string? sessionKey = FunctionHelper.TryExecuteWithSecret(serverSetup, setup => finish_server_login_sealed(
+                setup, userIdentifier, sealedLoginState, finishLoginRequest)?.GetAndRelease());
+            if (string.IsNullOrEmpty(sessionKey)
+                || !tryConsume(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sealedLoginState)))))
             {
-                serverSessionKey = FunctionHelper.TryExecute(() => finish_server_login_sealed(
-                    setup, userIdentifier, sealedLoginState, finishLoginRequest)?.GetAndRelease());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(setup);
-            }
-            if (string.IsNullOrEmpty(serverSessionKey))
-            {
-                serverSessionKey = null;
                 return false;
             }
 
-            bool first = false;
-            try
-            {
-                first = tryConsume(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sealedLoginState))));
-            }
-            finally
-            {
-                if (!first)
-                {
-                    serverSessionKey = null;
-                }
-            }
-
-            return first;
+            serverSessionKey = sessionKey;
+            return true;
         }
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
