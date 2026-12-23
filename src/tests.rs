@@ -71,6 +71,20 @@ fn named_ksf_profiles_build_and_unknown_profile_is_rejected() {
 }
 
 #[test]
+fn argon2_memory_that_cannot_be_allocated_is_an_error_not_an_abort() {
+    assert_eq!(allocate_blocks(8).ok().unwrap().len(), 8);
+    assert!(allocate_blocks(usize::MAX).is_err());
+}
+
+#[test]
+fn encode_secret_wipes_its_source() {
+    let mut secret = [7u8; 32];
+    let encoded = encode_secret(&mut secret);
+    assert_eq!(BASE64.decode(&*encoded).unwrap(), [7u8; 32]);
+    assert_eq!(secret, [0u8; 32]);
+}
+
+#[test]
 fn identifiers_are_optional_individually_and_length_limited() {
     let c = |s: &str| CString::new(s).unwrap();
     let ids = |client: &CString, server: &CString| {
@@ -134,7 +148,7 @@ struct Registered {
 }
 
 fn register(password: &str) -> Registered {
-    let setup = internal_create_server_setup();
+    let setup = internal_create_server_setup().to_string();
     let start = internal_start_client_registration(z(password))
         .ok()
         .unwrap();
@@ -385,7 +399,7 @@ fn extern_entry_points_return_null_or_empty_for_hostile_pointers() {
 
 #[test]
 fn rejects_oversized_identifier_before_protocol_processing() {
-    let setup = CString::new(internal_create_server_setup()).unwrap();
+    let setup = CString::new(internal_create_server_setup().as_str()).unwrap();
     let user = CString::new("u".repeat(MAX_IDENTIFIER_LEN + 1)).unwrap();
     let request = CString::new("AAAA").unwrap();
     assert!(create_server_registration_response(
