@@ -4,7 +4,13 @@
   <h1>Password login where the server never sees the password</h1>
   <p>Cyphra OPAQUE.Net is an open source .NET library for password login with the OPAQUE protocol. The user proves they know the password without sending it to the server.</p>
   <div class="go"><div class="install"><code id="cmd"><span class="nf">dotnet</span> add package <span class="s">Cyphra.OPAQUE.Net</span></code><button type="button" data-copy="#cmd">Copy</button></div>
-  <a class="button" href="{{ '/docs/guide/quick-start.html' | relative_url }}">Read the quick start</a></div>
+  <a class="button" href="{{ '/docs/guide/quick-start.html' | relative_url }}">Read the quick start</a>
+  <button type="button" class="button outline" data-copy="#agent-guide">Integrate with AI</button></div>
+  <p class="agent">Integrate with AI copies a complete guide. Paste it into your coding agent, such as Claude Code, Cursor or Copilot, inside your project. <a href="{{ '/llm.html' | relative_url }}">Read the guide first</a></p>
+  {%- comment %} llm.md itself, copied next to this page by build-site.sh, with links that work outside the site. {% endcomment %}
+  {%- capture guide %}{% include_relative llm.md %}{% endcapture %}
+  {%- assign docs = '/docs/' | absolute_url | prepend: '](' %}
+  <pre id="agent-guide" hidden>{{ guide | replace: '](docs/', docs | escape }}</pre>
 </section>
 
 <section class="light">
