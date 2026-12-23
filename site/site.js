@@ -1,9 +1,11 @@
 // Copy buttons: [data-copy] on the home page, and every code block in the documentation.
 function copyButton(button, text) {
+  const label = button.textContent;
   button.addEventListener('click', async () => {
     await navigator.clipboard.writeText(text());
+    button.style.minWidth = button.offsetWidth + 'px'; // the shorter label must not move the layout
     button.textContent = 'Copied';
-    setTimeout(() => button.textContent = 'Copy', 1500);
+    setTimeout(() => button.textContent = label, 1500);
   });
 }
 for (const button of document.querySelectorAll('[data-copy]'))
