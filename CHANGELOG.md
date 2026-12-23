@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.3
 
 No change to the public API, the native exports, or the format of setups, records and sealed states.
 
