@@ -135,10 +135,15 @@ jobs:
           rustc --version --verbose
           cargo --version
 
+      # Both cipher suites: `--all-features` swaps in P-256, so on its own it would never test the
+      # Ristretto255 suite that ships (default features).
       - name: Lint and test Rust crate
         run: |
+          set -euo pipefail
           cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
           cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo test --locked
           cargo test --all-features --locked
 
       # Zig acts as the cross-linker and carries its own glibc stubs, which is what makes an
