@@ -7,12 +7,14 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    # Let a fresh release age a week before it is proposed, so a compromised publish is likelier caught.
+    cooldown:
+      default-days: 7
   - package-ecosystem: cargo
     directory: /
     target-branch: develop
     schedule:
       interval: weekly
-    # Let a fresh release age a week before it is proposed, so a compromised publish is likelier caught.
     cooldown:
       default-days: 7
     # One PR per week for the safe updates instead of one per crate. Majors stay separate PRs.
@@ -48,3 +50,5 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

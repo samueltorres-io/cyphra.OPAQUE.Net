@@ -4,7 +4,6 @@ using OPAQUE.Net.Types.Handles;
 using OPAQUE.Net.Types.Parameters;
 using OPAQUE.Net.Types.Results;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 
 namespace OPAQUE.Net
 {
@@ -20,15 +19,7 @@ namespace OPAQUE.Net
         {
             ParamGuard.ThrowIfInvalid(password, ParamGuard.MaximumPasswordLength, nameof(password), required: true);
 
-            byte[] pw = ParamGuard.ToNativeUtf8(password);
-            try
-            {
-                result = FunctionHelper.TryExecute(() => start_client_registration(pw)?.GetAndRelease());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(pw);
-            }
+            result = FunctionHelper.TryExecuteWithSecret(password, pw => start_client_registration(pw)?.GetAndRelease());
             return result != null;
         }
 
@@ -67,18 +58,10 @@ namespace OPAQUE.Net
 
             config ??= KSFConfig.Create(KSFConfigType.MemoryConstrained);
 
-            byte[] pw = ParamGuard.ToNativeUtf8(password);
-            try
-            {
-                result = FunctionHelper.TryExecute(() => finish_client_registration(
-                    pw, registrationResponse, clientRegistrationState, clientIdentifier ?? "", serverIdentifier ?? "",
-                    (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0),
-                    (uint)(config.Parallelism ?? 0))?.GetAndRelease());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(pw);
-            }
+            result = FunctionHelper.TryExecuteWithSecret(password, pw => finish_client_registration(
+                pw, registrationResponse, clientRegistrationState, clientIdentifier ?? "", serverIdentifier ?? "",
+                (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0),
+                (uint)(config.Parallelism ?? 0))?.GetAndRelease());
 
             return result != null;
         }
@@ -93,15 +76,7 @@ namespace OPAQUE.Net
         {
             ParamGuard.ThrowIfInvalid(password, ParamGuard.MaximumPasswordLength, nameof(password), required: true);
 
-            byte[] pw = ParamGuard.ToNativeUtf8(password);
-            try
-            {
-                result = FunctionHelper.TryExecute(() => start_client_login(pw)?.GetAndRelease());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(pw);
-            }
+            result = FunctionHelper.TryExecuteWithSecret(password, pw => start_client_login(pw)?.GetAndRelease());
             return result != null;
         }
 
@@ -140,18 +115,10 @@ namespace OPAQUE.Net
 
             config ??= KSFConfig.Create(KSFConfigType.MemoryConstrained);
 
-            byte[] pw = ParamGuard.ToNativeUtf8(password);
-            try
-            {
-                result = FunctionHelper.TryExecute(() => finish_client_login(
-                    clientLoginState, serverLoginResponse, pw, clientIdentifier ?? "", serverIdentifier ?? "",
-                    (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0),
-                    (uint)(config.Parallelism ?? 0))?.GetAndRelease());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(pw);
-            }
+            result = FunctionHelper.TryExecuteWithSecret(password, pw => finish_client_login(
+                clientLoginState, serverLoginResponse, pw, clientIdentifier ?? "", serverIdentifier ?? "",
+                (int)config.Type, (uint)(config.Iterations ?? 0), (uint)(config.Memory ?? 0),
+                (uint)(config.Parallelism ?? 0))?.GetAndRelease());
 
             return result != null;
         }

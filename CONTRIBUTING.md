@@ -24,11 +24,13 @@ The repository contains the managed wrapper in `.Net/OPAQUE.Net`, the Rust imple
 
 ## Local workflow
 
-Run the same Rust checks as CI (formatting, lints as errors, tests with every feature):
+Run the same Rust checks as CI (formatting, lints as errors, tests with the default cipher suite and with every feature):
 
 ```sh
 cargo fmt --check
+cargo clippy --all-targets --locked -- -D warnings
 cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --locked
 cargo test --all-features --locked
 ```
 

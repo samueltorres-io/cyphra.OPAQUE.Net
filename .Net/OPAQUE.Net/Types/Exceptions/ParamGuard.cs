@@ -49,7 +49,8 @@ namespace OPAQUE.Net.Types.Exceptions
 
         public static byte[] ToNativeUtf8(string value)
         {
-            byte[] bytes = new byte[StrictUtf8.GetByteCount(value) + 1];
+            // Pinned from the start: the GC could otherwise move the array and leave a copy that is never zeroed.
+            byte[] bytes = GC.AllocateArray<byte>(StrictUtf8.GetByteCount(value) + 1, pinned: true);
             StrictUtf8.GetBytes(value, bytes);
             return bytes;
         }

@@ -28,6 +28,15 @@ pub enum KeyStretchingFunctionConfig {
     },
 }
 
+pub(crate) fn allocate_blocks(count: usize) -> Result<Vec<argon2::Block>, InternalError> {
+    let mut blocks = Vec::new();
+    blocks
+        .try_reserve_exact(count)
+        .map_err(|_| InternalError::KsfError)?;
+    blocks.resize(count, argon2::Block::default());
+    Ok(blocks)
+}
+
 #[allow(deprecated)]
 impl Ksf for CustomKsf {
     fn hash<L: ArrayLength<u8>>(
@@ -35,17 +44,18 @@ impl Ksf for CustomKsf {
         mut input: GenericArray<u8, L>,
     ) -> Result<GenericArray<u8, L>, InternalError> {
         let mut output = GenericArray::default();
-        let mut memory = vec![argon2::Block::default(); self.argon.params().block_count()];
-        let result = self.argon.hash_password_into_with_memory(
-            &input,
-            &[0; argon2::RECOMMENDED_SALT_LEN],
-            &mut output,
-            &mut memory,
-        );
-        memory.zeroize();
+        let result = allocate_blocks(self.argon.params().block_count()).and_then(|mut memory| {
+            let hashed = self.argon.hash_password_into_with_memory(
+                &input,
+                &[0; argon2::RECOMMENDED_SALT_LEN],
+                &mut output,
+                &mut memory,
+            );
+            memory.zeroize();
+            hashed.map_err(|_| InternalError::KsfError)
+        });
         input.as_mut_slice().zeroize();
-        result.map_err(|_| InternalError::KsfError)?;
-        Ok(output)
+        result.map(|()| output)
     }
 }
 

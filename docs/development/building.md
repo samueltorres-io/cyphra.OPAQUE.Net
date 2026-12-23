@@ -62,10 +62,14 @@ The commands CI runs, also listed in [CONTRIBUTING.md](../../CONTRIBUTING.md#loc
 
 ```sh
 cargo fmt --check
+cargo clippy --all-targets --locked -- -D warnings
 cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --locked
 cargo test --all-features --locked
 dotnet test .Net/Test/Test.csproj --configuration Release
 ```
+
+The Rust commands run twice because `--all-features` replaces the Ristretto255 suite, the one that ships, with P-256.
 
 The Rust tests cover the protocol (`src/tests.rs`), sealed-state expiry and clock skew, and FFI string and handle handling. The .NET tests (MSTest, one file per topic in `.Net/Test`) cover:
 

@@ -2,7 +2,24 @@
 
 ## Unreleased
 
-No change to the library's behavior or public API.
+No change to the public API, the native exports, or the format of setups, records and sealed states.
+
+### Security
+
+- **Running out of memory no longer ends the process.** When the Argon2id memory could not be allocated (most likely with `RfcDraftRecommended`, 2 GiB), the native library aborted the whole application. `FinishRegistration` and `FinishLogin` now return `false`.
+- **More native copies of secrets are wiped:** the serialized client login and registration states (they hold the OPRF blind, which allows offline guessing of the password together with the request), the export key at registration, a newly created `serverSetup`, and the key and hash states used to seal the login state.
+- **Password and `serverSetup` buffers are allocated pinned.** The garbage collector could move the previous buffers before they were zeroed and leave a copy in memory.
+- `FinishSealedLogin` assigns the session key only after `tryConsume` accepts the state. Before, the output variable already held it while `tryConsume` ran.
+
+### Fixes
+
+- `GetPublicKey` and `CreateRegistrationResponse` set their output to `null` on failure, as documented. They set it to an empty string.
+
+### CI
+
+- The Rust tests and lints also run with the default features. `--all-features` selects P-256, so the Ristretto255 suite that ships was only tested through .NET.
+- Dependabot waits 7 days before proposing a new GitHub Action or Linux build tool, as it already did for crates and NuGet packages.
+- `cargo-zigbuild` 0.25.1 (from 0.24.1) and `actions/upload-pages-artifact` 5.0.1 (from 5.0.0).
 
 ### Docs
 
@@ -16,7 +33,8 @@ No change to the library's behavior or public API.
 
 ### Cleanup
 
-- `src/lib.rs` is split into `client.rs`, `server.rs`, `ksf.rs`, `ffi.rs` and `tests.rs`, and the .NET tests into one file per topic. The code is moved, not changed, and the exported symbols are the same.
+- `src/lib.rs` is split into `client.rs`, `server.rs`, `ksf.rs`, `ffi.rs` and `tests.rs`, and the .NET tests into one file per topic. The exported symbols are the same.
+- The repeated input checks of the native entry points and the repeated secret-buffer handling in `OpaqueClient` and `OpaqueServer` are now in one place each.
 
 ## 2.0.2
 

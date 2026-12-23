@@ -62,10 +62,15 @@ namespace Test
         {
             SetupAndRegister(User, Password, null, null, null, out string setup, out string record, out _, out _);
             SealedLogin(setup, record, out StartSealedServerLoginResult server, out FinishClientLoginResult client);
-            string? key = "x";
+            string? key = "x", seenByConsumer = "x";
 
             Assert.ThrowsExactly<InvalidOperationException>(() =>
-                new OpaqueServer().FinishSealedLogin(setup, User, server.SealedLoginState, client.FinishLoginRequest, _ => throw new InvalidOperationException(), out key));
+                new OpaqueServer().FinishSealedLogin(setup, User, server.SealedLoginState, client.FinishLoginRequest, _ =>
+                {
+                    seenByConsumer = key;
+                    throw new InvalidOperationException();
+                }, out key));
+            Assert.IsNull(seenByConsumer, "the key must not be visible before the state is consumed");
             Assert.IsNull(key);
         }
 

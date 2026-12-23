@@ -45,7 +45,7 @@ Native strings and result objects come back through `SafeHandle`-based wrappers 
 - **Result handles** are never-reused tokens that own their result, not memory addresses. Once a result is freed, its handle stays dead even after the allocator reuses the memory: a repeated or stale release, or a token presented as the wrong result type, finds nothing. Tokens come from a `usize` counter, which would need 2^64 results (2^32 on a 32-bit host) to wrap.
 - **String handles** are tracked in a registry of live strings, so a repeated release is ignored instead of freeing memory twice. Strings are wiped before they are freed, because they may carry session or export keys.
 - **Locks.** Each registry lock is held while a handle is read or released, so a concurrent release cannot free it mid-read. Getters copy the field under the lock and build the C string after releasing it, so the lock is held only for the copy. The locks recover from poisoning: a panic while one is held cannot leave the registry in a state that matters, whereas treating poison as fatal would make every later call fail for the rest of the process.
-- **.NET side.** `StringHandle` wipes its intermediate byte buffer after decoding. The returned .NET string is immutable and cannot be wiped.
+- **.NET side.** `StringHandle` decodes straight from native memory, so there is no intermediate managed buffer. An empty native string is the failure value and becomes `null`. The returned .NET string is immutable and cannot be wiped.
 
 ### Inputs
 
@@ -53,7 +53,7 @@ Native strings and result objects come back through `SafeHandle`-based wrappers 
 - Protocol messages are base64url without padding, decoded canonically (no padding, no spare bits), so each value has exactly one string form.
 - Registration requests must be canonical: opaque-ke 3.0 accepts trailing bytes only for `RegistrationRequest` (voprf `take_ext`), so the bridge rejects them there. Every other message it parses is exact-size.
 - Passwords and identifiers have a 1 KiB (UTF-8 bytes) limit, and the C# wrapper rejects embedded NUL and unpaired surrogates.
-- Passwords and `serverSetup` are passed as pinned UTF-8 buffers that are zeroed after the call.
+- Passwords and `serverSetup` are passed as UTF-8 buffers allocated on the pinned object heap and zeroed after the call (`FunctionHelper.TryExecuteWithSecret`). The garbage collector never moves them, so it cannot leave a copy behind.
 - `KSFConfig` crosses as numbers: the profile as `i32` and the costs as `u32`.
 - `null`, invalid UTF-8, oversized values and null result handles fail the operation instead of being interpreted as empty strings.
 

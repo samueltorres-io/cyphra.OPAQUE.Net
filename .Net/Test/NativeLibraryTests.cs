@@ -21,6 +21,22 @@ namespace Test
         }
 
         [TestMethod]
+        public void SecretBufferIsNulTerminatedAndZeroedEvenWhenTheCallFails()
+        {
+            byte[]? seen = null;
+            byte[] during = [];
+            Assert.IsNull(FunctionHelper.TryExecuteWithSecret<string>("pw", buffer =>
+            {
+                seen = buffer;
+                during = buffer.ToArray();
+                throw new InvalidOperationException();
+            }));
+            CollectionAssert.AreEqual(new byte[] { (byte)'p', (byte)'w', 0 }, during);
+            CollectionAssert.AreEqual(new byte[3], seen);
+            Assert.AreEqual(GC.MaxGeneration, GC.GetGeneration(seen!), "pinned object heap: the GC never moves it");
+        }
+
+        [TestMethod]
         public void ResolverLoadsFromHostDirectoriesAndIgnoresOtherLibraries()
         {
             Assert.AreEqual(IntPtr.Zero, NativeLibraryResolver.Resolve("something-else", typeof(OpaqueServer).Assembly, null));

@@ -2,7 +2,7 @@ use base64::{engine::general_purpose as b64, Engine as _};
 use opaque_ke::ciphersuite::CipherSuite;
 use opaque_ke::errors::ProtocolError;
 use opaque_ke::Identifiers;
-use zeroize::Zeroizing;
+use zeroize::{Zeroize, Zeroizing};
 
 mod client;
 mod csharp;
@@ -46,6 +46,13 @@ fn base64_decode(input: &str) -> Result<Zeroizing<Vec<u8>>, Error> {
         return Err(Error);
     }
     BASE64.decode(input).map(Zeroizing::new).map_err(|_| Error)
+}
+
+/// Encodes a secret and wipes it in place. Takes a reference because a move would leave a copy behind.
+fn encode_secret(secret: &mut [u8]) -> Zeroizing<String> {
+    let encoded = Zeroizing::new(BASE64.encode(&*secret));
+    secret.zeroize();
+    encoded
 }
 
 fn get_identifiers(idents: &Option<types::CustomIdentifiers>) -> Identifiers<'_> {

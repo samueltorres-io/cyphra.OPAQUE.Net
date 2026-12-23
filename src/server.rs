@@ -1,5 +1,6 @@
 use crate::{
-    base64_decode, get_identifiers, protocol_error, seal, types, DefaultCipherSuite, Error, BASE64,
+    base64_decode, encode_secret, get_identifiers, protocol_error, seal, types, DefaultCipherSuite,
+    Error, BASE64,
 };
 use base64::Engine as _;
 use generic_array::typenum::Unsigned;
@@ -10,10 +11,10 @@ use opaque_ke::{
 };
 use zeroize::{Zeroize, Zeroizing};
 
-pub(crate) fn internal_create_server_setup() -> String {
+pub(crate) fn internal_create_server_setup() -> Zeroizing<String> {
     let mut rng: OsRng = OsRng;
     let setup = ServerSetup::<DefaultCipherSuite>::new(&mut rng);
-    BASE64.encode(setup.serialize())
+    encode_secret(&mut setup.serialize())
 }
 
 fn decode_server_setup(data: &str) -> Result<ServerSetup<DefaultCipherSuite>, Error> {
@@ -100,9 +101,7 @@ fn finish_server_login_from_bytes(
                 .map_err(protocol_error)?,
         )
         .map_err(protocol_error)?;
-    let session_key = Zeroizing::new(BASE64.encode(&server_login_finish_result.session_key[..]));
-    server_login_finish_result.session_key.zeroize();
-    Ok(session_key)
+    Ok(encode_secret(&mut server_login_finish_result.session_key))
 }
 
 pub(crate) fn internal_start_server_login_sealed(
