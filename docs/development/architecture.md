@@ -11,6 +11,7 @@ flowchart LR
     App["Your application"] --> API
     API[".NET API<br/>OpaqueClient, OpaqueServer"]
     API -- "C ABI" --> Bridge
+    API -- "FinishSealedLogin" --> CS["C# core<br/>Protocol/SealedLogin.cs"]
     Bridge["C ABI bridge<br/>ffi.rs, types.rs, csharp.rs"]
     Bridge --> Impl
     Impl["OPAQUE core<br/>client.rs, server.rs, ksf.rs, seal.rs"]
@@ -19,6 +20,7 @@ flowchart LR
 | File | Responsibility |
 | --- | --- |
 | `.Net/OPAQUE.Net` | Public classes, argument checks, ownership of native handles, library loading |
+| `.Net/OPAQUE.Net/Protocol/SealedLogin.cs` | `FinishSealedLogin`: opens the sealed state and checks the client's MAC |
 | `src/ffi.rs` | The exported functions, one per operation |
 | `src/types.rs` | Result objects and the registry of their handles |
 | `src/csharp.rs` | Strings across the boundary |
@@ -67,7 +69,7 @@ The package stores platform-specific binaries under `runtimes/<rid>/native/`. Th
 
 ## State and secrets
 
-Protocol state is carried between individual client and server calls. Server login state is sealed (authenticated encryption keyed from `serverSetup`, bound to the user identifier; see `src/seal.rs` and [sealed login state](../security/secure-use.md#sealed-login-state)), which keeps the server stateless. The unsealed state never crosses the native boundary.
+Protocol state is carried between individual client and server calls. Server login state is sealed (authenticated encryption keyed from `serverSetup`, bound to the user identifier; see `src/seal.rs` and [sealed login state](../security/secure-use.md#sealed-login-state)), which keeps the server stateless. The Rust core seals the state and `Protocol/SealedLogin.cs` opens it, so the unsealed state never crosses the native boundary. A change of the format must update both. The Rust export `finish_server_login_sealed` is no longer called by the package; the tests compare the C# code with it.
 
 The library does not provide a database, session store, transport, account service, or secret manager. The application owns:
 
@@ -94,6 +96,7 @@ When modifying this boundary, test invalid inputs, incorrect passwords, identifi
 
 ## Dependency constraints
 
+- **BouncyCastle** provides XChaCha20-Poly1305, which .NET does not have. HKDF, HMAC and SHA-512 come from .NET.
 - **`generic-array` 0.14.** Version 0.14.9 and later deprecate the whole 0.14 API in favour of 1.x, but opaque-ke 3.0's `Ksf` trait is defined over 0.14 types. The `#[allow(deprecated)]` is therefore scoped to the `Ksf` implementation, not the crate, so deprecations elsewhere still fail the build. It goes away with the opaque-ke upgrade (5.x uses `generic-array` 1 and `hybrid-array`).
 - **`KSFConfigType` values** (`0`, `1`, `2`) are part of the ABI: do not reorder or renumber them.
 

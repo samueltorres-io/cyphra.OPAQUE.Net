@@ -1,7 +1,4 @@
-using System.Buffers.Binary;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
-using static Test.Support.Encoding;
 
 namespace Test.CSharpCore;
 
@@ -28,23 +25,6 @@ public class LibsodiumTests
         Assert.AreNotEqual(0, crypto_scalarmult_ristretto255(point, Scalar(2), identity));
     }
 
-    [TestMethod]
-    public void OpensAStateSealedByTheRustCore()
-    {
-        byte[] sealedState = Decode(Rfc9807Vector.SealedLoginState);
-        byte[] key = HKDF.DeriveKey(HashAlgorithmName.SHA512, ikm: Decode(Rfc9807Vector.Setup), outputLength: 32,
-            info: "cyphra-opaque/login-state/v1"u8.ToArray());
-        byte[] plaintext = new byte[8 + 192];
-
-        Assert.AreEqual(0, Open([2, .. "1234"u8]));
-        Assert.AreEqual(Rfc9807Vector.SealedAt + 120, BinaryPrimitives.ReadUInt64BigEndian(plaintext));
-        Assert.AreEqual(Rfc9807Vector.SessionKey, Encode(plaintext[^64..]));
-        Assert.AreNotEqual(0, Open([2, .. "1235"u8]), "bound to the user");
-
-        int Open(byte[] associatedData) => crypto_aead_xchacha20poly1305_ietf_decrypt(plaintext, out _, IntPtr.Zero,
-            sealedState[25..], (ulong)sealedState.Length - 25, associatedData, (ulong)associatedData.Length, sealedState[1..25], key);
-    }
-
     private static byte[] Scalar(byte value)
     {
         byte[] scalar = new byte[32];
@@ -60,8 +40,4 @@ public class LibsodiumTests
 
     [DllImport("libsodium", CallingConvention = CallingConvention.Cdecl)]
     private static extern int crypto_scalarmult_ristretto255(byte[] q, byte[] n, byte[] p);
-
-    [DllImport("libsodium", CallingConvention = CallingConvention.Cdecl)]
-    private static extern int crypto_aead_xchacha20poly1305_ietf_decrypt(byte[] m, out ulong mlen, IntPtr nsec,
-        byte[] c, ulong clen, byte[] ad, ulong adlen, byte[] npub, byte[] k);
 }

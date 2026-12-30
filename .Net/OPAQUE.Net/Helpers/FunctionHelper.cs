@@ -39,7 +39,7 @@ namespace OPAQUE.Net.Helpers
         public static T? TryExecuteWithSecret<T>(string secret, Func<byte[], T?> action) => TryExecuteWithSecret(secret, action, out _);
 
         private static bool IsDeploymentFault(Exception exception) =>
-            exception is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException
+            exception is TypeLoadException or FileNotFoundException or FileLoadException or MissingMemberException or BadImageFormatException
                 or OutOfMemoryException or InsufficientExecutionStackException or MarshalDirectiveException or SEHException;
     }
 }

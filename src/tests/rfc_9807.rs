@@ -2,7 +2,7 @@
 use super::*;
 
 /// RFC 9807, appendix C.1.1 (ristretto255-SHA512), finished from a sealed state in the frozen v2 format.
-/// The same sealed state is opened from C# in .Net/Test/CSharpCore/LibsodiumTests.cs. All values are public test data.
+/// The same sealed state is opened from C# in .Net/Test/CSharpCore/SealedLoginTests.cs. All values are public test data.
 #[test]
 fn frozen_sealed_state_finishes_the_rfc_9807_login() {
     const SETUP: &str = "9DPQInsLndVPfEQitgDnZOR_tQPx-aDwpHxmBrBUp_3GU0fxoI8nfiI1i7q-Jvgj_KgseEjpp1Zh9OxdXBmJ70dFGoU3L4s1N-JJ17VBiAkfsY7d54CUtD4rpCteuJ8NR0UahTcvizU34knXtUGICR-xjt3ngJS0PiukK164nw0";

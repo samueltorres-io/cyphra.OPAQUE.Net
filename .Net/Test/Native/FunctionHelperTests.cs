@@ -11,6 +11,9 @@ public class FunctionHelperTests
         Assert.ThrowsExactly<DllNotFoundException>(() => FunctionHelper.TryExecute<string>(() => throw new DllNotFoundException()));
         Assert.ThrowsExactly<EntryPointNotFoundException>(() => FunctionHelper.TryExecute<string>(() => throw new EntryPointNotFoundException(), out _));
         Assert.ThrowsExactly<BadImageFormatException>(() => FunctionHelper.TryExecute<string>(() => throw new BadImageFormatException()));
+        Assert.ThrowsExactly<FileNotFoundException>(() => FunctionHelper.TryExecute<string>(() => throw new FileNotFoundException()), "a managed dependency is missing");
+        Assert.ThrowsExactly<FileLoadException>(() => FunctionHelper.TryExecute<string>(() => throw new FileLoadException()));
+        Assert.ThrowsExactly<MissingMethodException>(() => FunctionHelper.TryExecute<string>(() => throw new MissingMethodException()));
         Assert.ThrowsExactly<OutOfMemoryException>(() => FunctionHelper.TryExecute<string>(() => throw new OutOfMemoryException(), out _));
     }
 

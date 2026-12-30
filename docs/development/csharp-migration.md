@@ -1,16 +1,16 @@
 # Moving parts of the core to C#
 
-A map of what the Rust core does today and which parts could move to C#, using stable libraries. Each item is evaluated on its own: it may move, or it may stay in Rust. Removing Rust is not a goal.
+A map of what the Rust core does, and which parts moved or could move to C#, using stable libraries. Each item is evaluated on its own: it may move, or it may stay in Rust. Removing Rust is not a goal.
 
 The public API, `serverSetup`, registration records, protocol messages and sealed states stay the same.
 
 ## Operations
 
-| Operation | Today | Needs in C# | Status |
+| Operation | Runs in | Needs in C# | Status |
 | --- | --- | --- | --- |
 | `GetPublicKey` | Rust | ristretto255 | Candidate |
 | `CreateSetup` | Rust | ristretto255, random numbers | Candidate |
-| `FinishSealedLogin` | Rust | XChaCha20-Poly1305, HKDF, HMAC | Candidate |
+| `FinishSealedLogin` | C# | XChaCha20-Poly1305, HKDF, HMAC | Moved |
 | `CreateRegistrationResponse` | Rust | ristretto255, HKDF, SHA-512 | Candidate |
 | `StartSealedLogin` | Rust | OPAQUE key exchange | Stays in Rust for now |
 | `OpaqueClient`, all methods | Rust | OPAQUE client, Argon2id | Stays in Rust for now |
@@ -24,7 +24,7 @@ Status is one of: **Candidate** (to be evaluated), **In progress**, **Moved**, o
 | SHA-512, HMAC, HKDF | `sha2`, `hmac`, `hkdf` | .NET |
 | Random numbers, constant-time comparison | `rand`, `subtle` | .NET |
 | ristretto255 | `curve25519-dalek` | libsodium |
-| XChaCha20-Poly1305 | `chacha20poly1305` | libsodium |
+| XChaCha20-Poly1305 | `chacha20poly1305` | BouncyCastle |
 | Argon2id | `argon2` | BouncyCastle |
 | OPAQUE protocol | `opaque-ke` | No established library found |
 
