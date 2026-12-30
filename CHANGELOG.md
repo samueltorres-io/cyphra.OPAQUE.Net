@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+No change to the public API, the native exports, or the format of setups, records and sealed states.
+
+- **`FinishSealedLogin` runs in C#** instead of Rust. States sealed by earlier versions are accepted, and the other way around.
+- **New dependency:** `BouncyCastle.Cryptography` 2.7.0, for XChaCha20-Poly1305.
+- **.NET 11:** tested in CI on every platform. Applications use the `net10.0` assembly.
+- **NativeAOT:** the assembly is marked AOT compatible, and publishing no longer emits `IL3000`.
+- A missing or incompatible managed dependency throws, like a missing native library, instead of looking like a failed login.
+
 ## 2.0.3
 
 No change to the public API, the native exports, or the format of setups, records and sealed states.

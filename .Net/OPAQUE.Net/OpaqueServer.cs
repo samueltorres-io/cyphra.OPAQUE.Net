@@ -1,4 +1,5 @@
 using OPAQUE.Net.Helpers;
+using OPAQUE.Net.Protocol;
 using OPAQUE.Net.Types.Exceptions;
 using OPAQUE.Net.Types.Handles;
 using OPAQUE.Net.Types.Results;
@@ -128,8 +129,8 @@ namespace OPAQUE.Net
 
             // The key reaches the caller only once the state has been consumed, also when tryConsume throws.
             serverSessionKey = null;
-            string? sessionKey = FunctionHelper.TryExecuteWithSecret(serverSetup, setup => finish_server_login_sealed(
-                setup, userIdentifier, sealedLoginState, finishLoginRequest)?.GetAndRelease());
+            string? sessionKey = FunctionHelper.TryExecute(() => SealedLogin.Finish(
+                serverSetup, userIdentifier, sealedLoginState, finishLoginRequest, DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
             if (string.IsNullOrEmpty(sessionKey)
                 || !tryConsume(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sealedLoginState)))))
             {
@@ -160,12 +161,5 @@ namespace OPAQUE.Net
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? registrationRecord,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientIdentity,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string? serverIdentity);
-
-        [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]
-        private static extern StringHandle finish_server_login_sealed(
-            byte[] serverSetup,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string userIdentifier,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string sealedLoginState,
-            [MarshalAs(UnmanagedType.LPUTF8Str)] string finishLoginRequest);
     }
 }

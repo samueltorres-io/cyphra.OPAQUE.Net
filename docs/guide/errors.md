@@ -18,7 +18,7 @@ flowchart TD
 | Returns `false` | Wrong password, unknown user, altered or expired message, different identifiers or Argon2id settings, or not enough memory for Argon2id | Give the generic answer |
 | Throws `ArgumentException` | Input that is empty, too long, or has a NUL or an unpaired surrogate | If it came from a remote user, give the same generic answer |
 | `StartSealedLogin` returns `false` and sets its `Exception` output | Fault in the call to the native library | Log it on the server, give the generic answer |
-| Throws `DllNotFoundException`, `BadImageFormatException` or `EntryPointNotFoundException` | The native library is missing or is for another platform | Do not turn it into a failed login. Fix the deployment |
+| Throws `DllNotFoundException`, `BadImageFormatException`, `EntryPointNotFoundException` or `FileNotFoundException` | The native library or `BouncyCastle.Cryptography.dll` is missing, or is for another platform | Do not turn it into a failed login. Fix the deployment |
 | `KSFConfig` throws | Argon2id values out of range, or a missing opt-in | Fix the configuration |
 
 `StringParamIsEmptyException` and `ArgumentOutOfRangeException` are both `ArgumentException`s, so one `catch` covers every argument check:

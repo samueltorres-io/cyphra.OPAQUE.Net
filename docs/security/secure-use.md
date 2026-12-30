@@ -63,6 +63,8 @@ The two paths are not constant-time. In the same process they differ by about 1%
 
 ### Secrets in memory
 
+`FinishSealedLogin` runs in .NET. Its buffers for the setup, the derived key and the unsealed state are pinned and zeroed after use, but BouncyCastle keeps a copy of the derived key until the garbage collector reclaims it.
+
 On the native side, this library wipes its own copies of passwords, states, keys, `serverSetup` and the Argon2id memory after use. Wiping the Argon2id memory costs about 25% of the client's login time. Copies made inside dependencies are wiped only where the dependency does it: `opaque-ke` 3.0, for example, does not wipe the OPRF seed of a parsed `serverSetup`.
 
 Passwords and `serverSetup` cross into native code through pinned buffers that are zeroed after the call. The .NET strings themselves are immutable, so this library cannot wipe them. Keep session and export keys for as short a time as possible.

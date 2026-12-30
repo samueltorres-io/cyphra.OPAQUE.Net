@@ -80,7 +80,7 @@ The Rust tests are in `src/tests/`, plus unit tests next to the code in `seal.rs
 | `Flows/` | Complete registration and login, users registered with published packages, garbage input |
 | `Native/` | Library loading, input checks, secret buffers and concurrent calls |
 | `Types/` | Result types never reveal secrets |
-| `CSharpCore/` | The libsodium functions considered in [moving parts to C#](csharp-migration.md) |
+| `CSharpCore/` | C# code that replaced Rust, compared with the Rust version, and the libsodium functions considered in [moving parts to C#](csharp-migration.md) |
 | `Support/` | Shared steps and the RFC 9807 vector |
 
 ## Continuous integration
