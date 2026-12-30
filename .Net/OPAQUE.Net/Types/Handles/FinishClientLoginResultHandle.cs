@@ -17,12 +17,9 @@ namespace OPAQUE.Net.Types.Handles
             string? exportKey = get_finish_client_login_result_export_key(handle).GetAndRelease();
             string? publicKey = get_finish_client_login_result_public_key(handle).GetAndRelease();
 
-            if (!string.IsNullOrEmpty(request) && !string.IsNullOrEmpty(sessionKey) && !string.IsNullOrEmpty(exportKey) && !string.IsNullOrEmpty(publicKey))
-            {
-                return new FinishClientLoginResult(request, sessionKey, exportKey, publicKey);
-            }
-
-            return null;
+            return request is null || sessionKey is null || exportKey is null || publicKey is null
+                ? null
+                : new FinishClientLoginResult(request, sessionKey, exportKey, publicKey);
         }
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]

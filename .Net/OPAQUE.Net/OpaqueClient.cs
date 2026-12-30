@@ -23,14 +23,7 @@ namespace OPAQUE.Net
             return result != null;
         }
 
-        /// <summary>
-        /// Finishes the registration process for the client side
-        /// </summary>
-        /// <param name="password">User's password</param>
-        /// <param name="registrationResponse">Out parameter from <see cref="OpaqueServer.CreateRegistrationResponse(string, string, string, out string?)"/></param>
-        /// <param name="clientRegistrationState"><see cref="StartClientRegistrationResult.ClientRegistrationState"/> from <see cref="OpaqueClient.StartRegistration(string, out StartClientRegistrationResult?)"/></param>
-        /// <param name="result">A <see cref="FinishClientRegistrationResult"/> filled with data if successful</param>
-        /// <returns>True if succeeded, false otherwise. Out parameter will not be null if succeeded</returns>
+        /// <inheritdoc cref="FinishRegistration(string, string, string, string?, string?, KSFConfig?, out FinishClientRegistrationResult?)"/>
         public bool FinishRegistration(string password, string registrationResponse, string clientRegistrationState, out FinishClientRegistrationResult? result)
         {
             return FinishRegistration(password, registrationResponse, clientRegistrationState, "", "", null, out result);
@@ -80,14 +73,7 @@ namespace OPAQUE.Net
             return result != null;
         }
 
-        /// <summary>
-        /// Finishes the login process for the client
-        /// </summary>
-        /// <param name="clientLoginState"><see cref="StartClientLoginResult.ClientLoginState"/> from <see cref="OpaqueClient.StartLogin(string, out StartClientLoginResult?)"/></param>
-        /// <param name="serverLoginResponse"><see cref="StartSealedServerLoginResult.LoginResponse"/> from <see cref="OpaqueServer.StartSealedLogin(string, string, string, string?, string?, string?, out StartSealedServerLoginResult?, out Exception?)"/></param>
-        /// <param name="password">User's current password</param>
-        /// <param name="result">A <see cref="FinishClientLoginResult"/> filled with data if successful</param>
-        /// <returns>True if succeeded, false otherwise. Out parameter will not be null if succeeded</returns>
+        /// <inheritdoc cref="FinishLogin(string, string, string, string?, string?, KSFConfig?, out FinishClientLoginResult?)"/>
         public bool FinishLogin(string clientLoginState, string serverLoginResponse, string password, out FinishClientLoginResult? result)
         {
             return FinishLogin(clientLoginState, serverLoginResponse, password, "", "", null, out result);

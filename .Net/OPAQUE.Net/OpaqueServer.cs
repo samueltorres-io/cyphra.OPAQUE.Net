@@ -55,6 +55,13 @@ namespace OPAQUE.Net
             return !string.IsNullOrEmpty(registrationResponse);
         }
 
+        /// <inheritdoc cref="StartSealedLogin(string, string, string, string?, string?, string?, out StartSealedServerLoginResult?, out Exception?)"/>
+        public bool StartSealedLogin(string serverSetup, string startLoginRequest, string userIdentifier,
+            string? registrationRecord, out StartSealedServerLoginResult? result, out Exception? e)
+        {
+            return StartSealedLogin(serverSetup, startLoginRequest, userIdentifier, registrationRecord, "", "", out result, out e);
+        }
+
         /// <summary>
         /// Starts the server login and returns the state sealed under <paramref name="serverSetup"/> and bound to
         /// <paramref name="userIdentifier"/>. All instances serving the same users must share the setup.
@@ -64,25 +71,11 @@ namespace OPAQUE.Net
         /// <param name="userIdentifier">Current user identifier</param>
         /// <param name="registrationRecord">The user's registration record, or null/empty if the user does not exist.
         /// An absent or undecodable record still gets an ordinary response; the login then fails at the finish step.</param>
-        /// <param name="result">A <see cref="StartSealedServerLoginResult"/> filled with data if successful</param>
-        /// <param name="e">Set only when the call into the native library throws. Native failures return false with
-        /// this null; validate the setup at startup with <see cref="GetPublicKey(string, out string?)"/>.</param>
-        /// <returns>True if succeeded, false otherwise. Out parameter will not be null if succeeded</returns>
-        public bool StartSealedLogin(string serverSetup, string startLoginRequest, string userIdentifier,
-            string? registrationRecord, out StartSealedServerLoginResult? result, out Exception? e)
-        {
-            return StartSealedLogin(serverSetup, startLoginRequest, userIdentifier, registrationRecord, "", "", out result, out e);
-        }
-
-        /// <summary>Starts the server login with explicit client and server identifiers, returning the sealed state.</summary>
-        /// <param name="serverSetup">String from <see cref="OpaqueServer.CreateSetup(out string?)"/></param>
-        /// <param name="startLoginRequest"><see cref="StartClientLoginResult.StartLoginRequest"/> from the client</param>
-        /// <param name="userIdentifier">Current user identifier</param>
-        /// <param name="registrationRecord">The user's registration record, or null/empty if the user does not exist</param>
         /// <param name="clientIdentity">Client identifier; must match the one used at registration</param>
         /// <param name="serverIdentity">Server identifier; must match the one used at registration</param>
         /// <param name="result">A <see cref="StartSealedServerLoginResult"/> filled with data if successful</param>
-        /// <param name="e">Set only when the call into the native library throws; native failures return false with this null.</param>
+        /// <param name="e">Set only when the call into the native library throws. Native failures return false with
+        /// this null; validate the setup at startup with <see cref="GetPublicKey(string, out string?)"/>.</param>
         /// <returns>True if succeeded, false otherwise. Out parameter will not be null if succeeded</returns>
         public bool StartSealedLogin(string serverSetup, string startLoginRequest, string userIdentifier,
             string? registrationRecord, string? clientIdentity, string? serverIdentity, out StartSealedServerLoginResult? result, out Exception? e)

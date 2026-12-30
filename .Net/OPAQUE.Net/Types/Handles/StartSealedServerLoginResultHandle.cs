@@ -15,12 +15,9 @@ namespace OPAQUE.Net.Types.Handles
             string? state = get_start_server_login_response_state(handle).GetAndRelease();
             string? response = get_start_server_login_response_response(handle).GetAndRelease();
 
-            if (!string.IsNullOrEmpty(state) && !string.IsNullOrEmpty(response))
-            {
-                return new StartSealedServerLoginResult(state, response);
-            }
-
-            return null;
+            return state is null || response is null
+                ? null
+                : new StartSealedServerLoginResult(state, response);
         }
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]

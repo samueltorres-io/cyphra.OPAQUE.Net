@@ -6,6 +6,7 @@
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
     <EnablePackageValidation>true</EnablePackageValidation>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
@@ -23,21 +24,12 @@
     <RepositoryUrl>https://github.com/samueltorres-io/cyphra.OPAQUE.Net</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <!--
-      The managed assembly is architecture neutral; the native library is selected per RID below.
-      Stated explicitly rather than left to default: a project that lets PlatformTarget fall through
-      to $(Platform) gets stamped with that architecture, and a test assembly stamped x64 cannot run
-      on an arm64 machine at all.
-    -->
+    <!-- Explicit: a test assembly stamped x64 cannot run on an arm64 machine. -->
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Version>2.0.3</Version>
   </PropertyGroup>
 
-  <!--
-    The RID we are building for. When a RuntimeIdentifier is set explicitly it wins; otherwise fall
-    back to the RID of the SDK doing the build. This decides which native library gets copied next
-    to the managed assembly so that `dotnet run`/`dotnet test` work straight out of the build output.
-  -->
+  <!-- The explicit RuntimeIdentifier or, without one, the RID of the SDK: decides which native library is copied to the build output. -->
   <PropertyGroup>
     <OpaqueHostRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</OpaqueHostRid>
     <OpaqueHostRid Condition="'$(OpaqueHostRid)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</OpaqueHostRid>
@@ -61,24 +53,10 @@
   </ItemGroup>
 
   <!--
-    Native libraries, one per supported RID. They are NOT in git: CI builds them from src/ and
-    Cargo.lock (build-and-test.yaml) and publish.yaml stages them before packing. See docs/development/building.md.
-
-    Two things happen to each file:
-      * Pack     - it goes to runtimes/<rid>/native/ under the file name P/Invoke probes for on that
-                   OS. PackagePath names the destination file explicitly, because several of these
-                   are staged under disambiguated names (a directory can only hold one
-                   "libopaque.so").
-      * Copy     - exactly one of them, the one matching OpaqueHostRid, is copied to the build output
-                   and renamed via Link to that same canonical name. Without the RID condition an
-                   arm64 build would copy the x64 library and every P/Invoke would throw
-                   BadImageFormatException.
+    Native libraries, one per supported RID, built by CI and not in git (docs/development/building.md).
+    Every one is packed; only the one for OpaqueHostRid is copied to the build output.
   -->
-  <!--
-    Include, not Update: an Update only edits the default-glob None item, and the NuGet pack task
-    silently drops those from the package (a pack then succeeds with no runtimes/ at all). The
-    binaries are excluded from the glob so each is declared exactly once, below.
-  -->
+  <!-- Excluded from the default glob and declared below: NuGet silently drops natives declared with Update. -->
   <PropertyGroup>
     <DefaultItemExcludes>$(DefaultItemExcludes);*.so;*.dll;*.dylib</DefaultItemExcludes>
   </PropertyGroup>
@@ -143,13 +121,8 @@
   </ItemGroup>
 
   <!--
-    Fail the pack, naming the file, if any platform's library is missing.
-
-    The natives are untracked build products, so a file that merely exists on disk may be a stale
-    local build. Only CI (publish.yaml stages freshly built artifacts) may pack; a local pack must
-    opt in explicitly with -p:OpaqueAllowLocalPack=true and is then never fit to publish.
-    This only stops accidents: GITHUB_ACTIONS is an ordinary environment variable that anyone can set.
-    What ships is controlled by publish.yaml packing CI-built artifacts, not by this check.
+    Fails the pack if a platform is missing, or outside CI, where the files may be stale (docs/development/releasing.md).
+    This stops accidents, it is not a security boundary: anyone can set GITHUB_ACTIONS.
   -->
   <Target Name="ValidateNativeAssets" BeforeTargets="_IntermediatePack;GenerateNuspec">
     <Error Condition="'$(GITHUB_ACTIONS)' != 'true' And '$(OpaqueAllowLocalPack)' != 'true'"
