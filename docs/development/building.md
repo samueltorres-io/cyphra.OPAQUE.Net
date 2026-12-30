@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- .NET SDK 10 (builds both target frameworks; the library and the test project target `net8.0` and `net10.0`) and SDK 8 or its runtime to run the `net8.0` tests;
+- .NET SDK 11 (the library targets `net8.0` and `net10.0`; the test project also targets `net11.0`) and the .NET 8 and .NET 10 runtimes to run the tests on them;
 - `rustup` and the toolchain pinned in `rust-toolchain.toml`;
 - the Rust target for the platform being built;
 - Zig and `cargo-zigbuild` for the Linux builds (see [Linux compatibility build](#linux-compatibility-build)).

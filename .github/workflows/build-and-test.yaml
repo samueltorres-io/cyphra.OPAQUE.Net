@@ -269,9 +269,10 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
+            11.0.x
 
       # Both projects are AnyCPU, so a solution build and a bare project build resolve the same
-      # output directory per target framework (bin/<config>/net8.0, net10.0 for the tests) and --no-build is safe either way. Going through the
+      # output directory per target framework (bin/<config>/net8.0, net10.0 and net11.0 for the tests) and --no-build is safe either way. Going through the
       # solution just exercises both projects in one command.
       #
       # Do not reintroduce a <Platforms>/Platform pin here or in the csproj files: it stamps the

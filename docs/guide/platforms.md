@@ -1,6 +1,6 @@
 # Supported platforms
 
-The package targets `net8.0` and `net10.0` and ships a native library for six platforms. .NET picks the right one, so there is nothing to configure.
+The package targets `net8.0` and `net10.0` and ships a native library for six platforms. .NET picks the right one, so there is nothing to configure. .NET 11 applications use the `net10.0` assembly, and the tests run on .NET 8, 10 and 11.
 
 | Runtime identifier | System | Notes |
 | --- | --- | --- |
@@ -12,7 +12,9 @@ The package targets `net8.0` and `net10.0` and ships a native library for six pl
 | `osx-arm64` | macOS, Apple silicon | |
 
 > [!NOTE]
-> Microsoft support for .NET 8 ended on 2026-11-10. The package still includes it, but prefer .NET 10.
+> Microsoft support for .NET 8 ended on 2026-11-10. The package still includes it, but prefer .NET 10 or .NET 11.
+
+.NET itself can need a newer system than this library does. .NET 11, for example, requires [glibc 2.27](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md) and, on x64, a processor with [x86-64-v2](https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/minimum-hardware-requirements).
 
 ## Unsupported platforms
 

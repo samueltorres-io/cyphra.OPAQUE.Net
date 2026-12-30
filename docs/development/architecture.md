@@ -63,7 +63,7 @@ Any change to an exported function, string encoding, ownership rule, or result l
 
 ### Packaging
 
-The package stores platform-specific binaries under `runtimes/<rid>/native/`. The .NET project maps the repository file names (see [native assets](building.md#native-assets)) to the name P/Invoke probes for on each OS. The managed assembly targets `net8.0` and `net10.0`.
+The package stores platform-specific binaries under `runtimes/<rid>/native/`. The .NET project maps the repository file names (see [native assets](building.md#native-assets)) to the name P/Invoke probes for on each OS. The managed assembly targets `net8.0` and `net10.0`; .NET 11 applications use the `net10.0` one.
 
 ## State and secrets
 

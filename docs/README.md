@@ -34,7 +34,7 @@ The library is a .NET API over a Rust core built on [opaque-ke](https://github.c
 
 | | Supported |
 | --- | --- |
-| Frameworks | .NET 8 and .NET 10 |
+| Frameworks | .NET 8, .NET 10 and .NET 11 |
 | Operating systems | Windows, macOS and Linux with glibc 2.17 or newer |
 | Architectures | x64 and arm64 |
 | Memory on the client | 64 MiB per registration or login, with the default settings |

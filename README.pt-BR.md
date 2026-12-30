@@ -4,7 +4,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Cyphra.OPAQUE.Net?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
 [![Downloads](https://img.shields.io/nuget/dt/Cyphra.OPAQUE.Net?label=downloads)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
-[![.NET 8 | 10](https://img.shields.io/badge/.NET-8%20%7C%2010-512BD4?logo=dotnet)](docs/guide/platforms.md)
+[![.NET 8 | 10 | 11](https://img.shields.io/badge/.NET-8%20%7C%2010%20%7C%2011-512BD4?logo=dotnet)](docs/guide/platforms.md)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
 [Site](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/) · [Documentação](docs/README.pt-BR.md) · [Referência da API](docs/reference/api.md) · [Uso seguro](docs/security/secure-use.md) · [Guia para agentes de IA](llm.md) · [English](README.md)

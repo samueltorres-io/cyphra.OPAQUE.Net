@@ -27,6 +27,22 @@ namespace Test
         }
 
         [TestMethod]
+        [DataRow(64, DisplayName = "server key")]
+        [DataRow(96, DisplayName = "fake key")]
+        public void SetupWithAPrivateKeyOutOfRangeIsRejected(int offset)
+        {
+            // Zero and the group order L. libsodium's scalar multiplication does not reject all of these by itself.
+            foreach (string key in new[] { new string('0', 64), "EDD3F55C1A631258D69CF7A2DEF9DE1400000000000000000000000000000010" })
+            {
+                byte[] setup = Decode(RfcSetup);
+                Convert.FromHexString(key).CopyTo(setup, offset);
+                string encoded = Convert.ToBase64String(setup).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+                Assert.IsFalse(new OpaqueServer().GetPublicKey(encoded, out string? publicKey));
+                Assert.IsNull(publicKey);
+            }
+        }
+
+        [TestMethod]
         public void UserRegisteredWithThePublished203PackageStillLogsIn()
         {
             const string setup = "DkwCeecFBEvXZS-QG1E3U-5MNDg4YNjJ-C9jrrvsaWsMK3Fm0Bwkf4PVEwfkPcUVvN8xsuMmxB7Ukr4NuhSciu_Bhlp4P6CTYXfPxpRK3MjWjUF2z7B9IP31fdzQsjgGU_BNd4OhcFeUsSz9ttFx3UrcGjZF7p2dINysTHUCMAI";

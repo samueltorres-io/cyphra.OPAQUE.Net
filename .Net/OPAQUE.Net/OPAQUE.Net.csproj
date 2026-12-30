@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- .NET 8 left support on 2026-11-10 but still ships for existing users; net10.0 is the current LTS. -->
+    <!-- .NET 8 left support on 2026-11-10 but still ships for existing users; net10.0 is the current LTS
+         and also serves .NET 11 applications (the tests run on net11.0 against it). -->
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
