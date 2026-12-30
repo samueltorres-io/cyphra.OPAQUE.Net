@@ -23,6 +23,7 @@
   items:
     - { title: How to contribute, url: /CONTRIBUTING.html }
     - { title: Architecture, url: /docs/development/architecture.html }
+    - { title: Moving parts to C#, url: /docs/development/csharp-migration.html }
     - { title: Building and testing, url: /docs/development/building.html }
     - { title: Packaging and releases, url: /docs/development/releasing.html }
 - title: Português

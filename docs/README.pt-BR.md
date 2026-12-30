@@ -27,6 +27,7 @@ As páginas detalhadas estão em inglês, assim como os nomes de tipos e método
 | --- | --- |
 | Contribuir | [Como contribuir](../CONTRIBUTING.md) |
 | Entender como .NET e Rust se conectam | [Arquitetura](development/architecture.md) |
+| Ver quais partes podem passar de Rust para C# | [Migração para C#](development/csharp-migration.md) |
 | Compilar, testar ou adicionar uma plataforma | [Build e testes](development/building.md) |
 | Publicar uma versão | [Empacotamento e releases](development/releasing.md) |
 | Reportar uma vulnerabilidade | [Política de segurança](security/policy.md) |

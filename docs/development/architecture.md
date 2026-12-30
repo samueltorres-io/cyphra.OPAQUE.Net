@@ -2,6 +2,8 @@
 
 How the .NET API and the Rust core fit together, for people who change the library. The protocol itself is in [how OPAQUE works](../guide/concepts.md).
 
+Some operations may move to C#: see the [map](csharp-migration.md).
+
 ## Layers
 
 ```mermaid
