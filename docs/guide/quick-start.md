@@ -1,6 +1,6 @@
 # Quick start
 
-Register a user and log in, in one console program. You need the .NET 8 or .NET 10 SDK on Windows, macOS or Linux (glibc).
+Register a user and log in, in one console program. You need the .NET 8, 10 or 11 SDK on Windows, macOS or Linux (glibc).
 
 ## 1. Create a project
 

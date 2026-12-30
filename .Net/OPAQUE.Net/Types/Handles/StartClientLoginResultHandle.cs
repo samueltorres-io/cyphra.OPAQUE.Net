@@ -15,12 +15,9 @@ namespace OPAQUE.Net.Types.Handles
             string? state = get_start_client_login_result_state(handle).GetAndRelease();
             string? request = get_start_client_login_result_request(handle).GetAndRelease();
 
-            if (!string.IsNullOrEmpty(state) && !string.IsNullOrEmpty(request))
-            {
-                return new StartClientLoginResult(state, request);
-            }
-
-            return null;
+            return state is null || request is null
+                ? null
+                : new StartClientLoginResult(state, request);
         }
 
         [DllImport("opaque", CallingConvention = CallingConvention.Cdecl)]

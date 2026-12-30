@@ -48,7 +48,7 @@
     <div>
       <h3>Use Cyphra OPAQUE.Net for</h3>
       <ul>
-        <li>.NET 10 and .NET 8 applications</li>
+        <li>.NET 11, .NET 10 and .NET 8 applications</li>
         <li>Desktop, command-line and service clients that log in to your server</li>
         <li>Windows, macOS and Linux (glibc 2.17 or newer), on x64 and arm64</li>
         <li>Systems where the server must never receive the password</li>
@@ -191,7 +191,7 @@ new OpaqueServer().CreateSetup(out var serverSetup);
   "url": "{{ '/' | absolute_url }}",
   "codeRepository": "https://github.com/{{ site.repository }}",
   "programmingLanguage": "C#",
-  "runtimePlatform": [".NET 10", ".NET 8"],
+  "runtimePlatform": [".NET 11", ".NET 10", ".NET 8"],
   "license": "https://opensource.org/license/mit",
   "keywords": ["OPAQUE", "aPAKE", "PAKE", "password authentication", "RFC 9807", "Argon2id", ".NET", "NuGet"],
   "sameAs": "https://www.nuget.org/packages/Cyphra.OPAQUE.Net"

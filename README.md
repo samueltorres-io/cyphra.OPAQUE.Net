@@ -4,7 +4,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Cyphra.OPAQUE.Net?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
 [![Downloads](https://img.shields.io/nuget/dt/Cyphra.OPAQUE.Net?label=downloads)](https://www.nuget.org/packages/Cyphra.OPAQUE.Net)
-[![.NET 8 | 10](https://img.shields.io/badge/.NET-8%20%7C%2010-512BD4?logo=dotnet)](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/guide/platforms.md)
+[![.NET 8 | 10 | 11](https://img.shields.io/badge/.NET-8%20%7C%2010%20%7C%2011-512BD4?logo=dotnet)](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/guide/platforms.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/LICENSE)
 
 [Website](https://samueltorres-io.github.io/cyphra.OPAQUE.Net/) · [Documentation](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/README.md) · [API reference](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/reference/api.md) · [Secure use](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/docs/security/secure-use.md) · [Guide for AI agents](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/llm.md) · [Português](https://github.com/samueltorres-io/cyphra.OPAQUE.Net/blob/main/README.pt-BR.md)

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- .NET SDK 10 (builds both target frameworks; the library and the test project target `net8.0` and `net10.0`) and SDK 8 or its runtime to run the `net8.0` tests;
+- .NET SDK 11 (the library targets `net8.0` and `net10.0`; the test project also targets `net11.0`) and the .NET 8 and .NET 10 runtimes to run the tests on them;
 - `rustup` and the toolchain pinned in `rust-toolchain.toml`;
 - the Rust target for the platform being built;
 - Zig and `cargo-zigbuild` for the Linux builds (see [Linux compatibility build](#linux-compatibility-build)).
@@ -71,15 +71,17 @@ dotnet test .Net/Test/Test.csproj --configuration Release
 
 The Rust commands run twice because `--all-features` replaces the Ristretto255 suite, the one that ships, with P-256.
 
-The Rust tests cover the protocol (`src/tests.rs`), sealed-state expiry and clock skew, and FFI string and handle handling. The .NET tests (MSTest, one file per topic in `.Net/Test`) cover:
+The Rust tests are in `src/tests/`, plus unit tests next to the code in `seal.rs`, `types.rs` and `csharp.rs`. The .NET tests (MSTest, in `.Net/Test`) have one folder per area:
 
-- registration and login with each KSF profile;
-- incorrect passwords and identifier or KSF mismatches;
-- unknown users and tampered or garbage input;
-- sealed-state binding to the user, tampering and single use (`LoginStateReplayCache`);
-- argument validation before native invocation;
-- redaction of result types;
-- native library loading.
+| Folder | Covers |
+| --- | --- |
+| `Server/` | One file per `OpaqueServer` operation, and `LoginStateReplayCache` |
+| `Client/` | Registration, login and `KSFConfig` |
+| `Flows/` | Complete registration and login, users registered with published packages, garbage input |
+| `Native/` | Library loading, input checks, secret buffers and concurrent calls |
+| `Types/` | Result types never reveal secrets |
+| `CSharpCore/` | The libsodium functions considered in [moving parts to C#](csharp-migration.md) |
+| `Support/` | Shared steps and the RFC 9807 vector |
 
 ## Continuous integration
 

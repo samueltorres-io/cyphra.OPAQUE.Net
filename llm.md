@@ -22,7 +22,7 @@ Stop and tell the user if any of these is true:
 | The password would be posted to the server, which would run `OpaqueClient` (MVC forms, Razor Pages, Blazor Server) | The server would see the password, which is the one thing OPAQUE prevents. |
 | The other side uses a different OPAQUE library | Interoperability is not guaranteed: this is draft-irtf-cfrg-opaque-16, not RFC 9807. |
 
-It fits .NET 8 or .NET 10 clients (desktop, command line, service) on Windows, Linux or macOS, x64 or arm64.
+It fits .NET 8, .NET 10 or .NET 11 clients (desktop, command line, service) on Windows, Linux or macOS, x64 or arm64.
 
 ## Rules
 

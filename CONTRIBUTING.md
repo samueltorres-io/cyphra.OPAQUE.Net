@@ -15,7 +15,7 @@ Please search existing issues and pull requests before starting larger work. For
 
 ## Development requirements
 
-- .NET SDK 10 (it builds both `net8.0` and `net10.0`);
+- .NET SDK 11 (it builds every target framework; the tests also run on `net11.0`), plus the .NET 8 and .NET 10 runtimes to run the tests on them;
 - Rust and `rustup`, using the version pinned by `rust-toolchain.toml`;
 - the Rust targets required for the platform you are building;
 - a native library for the host runtime, or a build of the Rust library as described in [building and testing](docs/development/building.md#native-build-on-the-host).

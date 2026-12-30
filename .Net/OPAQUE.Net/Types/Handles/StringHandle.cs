@@ -25,7 +25,6 @@ namespace OPAQUE.Net.Types.Handles
                 throw new InvalidOperationException("Native string is not NUL-terminated within the supported maximum length.");
             }
 
-            // Decoded straight from native memory: no intermediate managed copy to wipe. Empty is the native failure value.
             return len == 0 ? null : Marshal.PtrToStringUTF8(handle, len);
         }
 

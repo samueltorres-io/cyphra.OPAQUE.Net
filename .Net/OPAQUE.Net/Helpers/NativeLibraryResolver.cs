@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -33,6 +34,7 @@ namespace OPAQUE.Net.Helpers
             OperatingSystem.IsWindows() ? "opaque.dll" :
             OperatingSystem.IsMacOS() ? "libopaque.dylib" : "libopaque.so";
 
+        [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "An empty Location is skipped; AppContext.BaseDirectory covers it.")]
         internal static IReadOnlyList<string> CandidateDirectories(Assembly assembly)
         {
             var directories = new List<string>();
